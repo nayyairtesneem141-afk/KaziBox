@@ -4,6 +4,7 @@ import { platformConfig } from '@/config';
 import { I18nProvider } from '@/lib/i18n';
 import { PwaProvider } from '@/lib/pwa';
 import { PwaBanners } from './components/PwaBanners';
+import { GoogleTranslator } from './components/GoogleTranslator';
 
 export const metadata: Metadata = {
   title: {
@@ -50,6 +51,7 @@ export default function RootLayout({
         <I18nProvider>
           <PwaProvider>
             <PwaBanners />
+            <GoogleTranslator />
             {children}
           </PwaProvider>
         </I18nProvider>

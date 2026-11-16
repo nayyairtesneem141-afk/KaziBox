@@ -5,6 +5,28 @@ import fr from '../locales/fr.json';
 import en from '../locales/en.json';
 import { platformConfig } from '../config';
 
+/** Read kazibox_lang cookie synchronously (safe on client only). */
+function readLangCookie(): Language | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(/(?:^|;\s*)kazibox_lang=([^;]+)/);
+  const val = match?.[1];
+  return val === 'fr' || val === 'en' ? val : null;
+}
+
+/** Resolve initial language: cookie → localStorage → platform default. */
+function resolveInitialLang(): Language {
+  if (typeof window === 'undefined') return (platformConfig.defaultLanguage as Language) || 'fr';
+  try {
+    const cookie = readLangCookie();
+    if (cookie) return cookie;
+    const stored = localStorage.getItem('kazibox_lang') as Language;
+    if (stored === 'fr' || stored === 'en') return stored;
+  } catch {
+    // ignore in restricted environments
+  }
+  return (platformConfig.defaultLanguage as Language) || 'fr';
+}
+
 export type Language = 'fr' | 'en';
 
 const translations: Record<Language, any> = {
@@ -94,17 +116,19 @@ const I18nContext = createContext<I18nContextType>({
 });
 
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<Language>(
-    (platformConfig.defaultLanguage as Language) || 'fr'
-  );
+  const [language, setLanguageState] = useState<Language>(resolveInitialLang);
 
   useEffect(() => {
     // Load persisted language preference
     try {
-      const saved = localStorage.getItem('kazibox_lang') as Language;
-      if (saved && (saved === 'fr' || saved === 'en')) {
-        setLanguageState(saved);
-        document.documentElement.lang = saved;
+      // 1. Check direct kazibox_lang cookie or storage
+      const savedCookie = readLangCookie();
+      const savedStorage = localStorage.getItem('kazibox_lang') as Language;
+      const initial = savedCookie || (savedStorage === 'fr' || savedStorage === 'en' ? savedStorage : null);
+
+      if (initial && initial !== language) {
+        setLanguageState(initial);
+        document.documentElement.lang = initial;
       }
     } catch {
       // Ignore in restricted environments
@@ -119,15 +143,33 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
-  }, []);
+  }, [language]);
 
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
     try {
       localStorage.setItem('kazibox_lang', lang);
       document.cookie = `kazibox_lang=${lang}; path=/; max-age=31536000; SameSite=Lax`;
+      
+      // Google Translate cookie synchronisation
+      // Format: /base_language/target_language
+      const gtTarget = lang === 'fr' ? '/fr/fr' : `/fr/${lang}`;
+      document.cookie = `googtrans=${gtTarget}; path=/; max-age=31536000; SameSite=Lax`;
+      if (typeof window !== 'undefined' && window.location.hostname) {
+        document.cookie = `googtrans=${gtTarget}; path=/; domain=${window.location.hostname}; max-age=31536000; SameSite=Lax`;
+      }
+
       document.documentElement.lang = lang;
       window.dispatchEvent(new CustomEvent('kazibox:languageChanged', { detail: lang }));
+
+      // Trigger Google Translate's select combo element dynamically
+      if (typeof window !== 'undefined') {
+        const combo = document.querySelector('.goog-te-combo') as HTMLSelectElement | null;
+        if (combo) {
+          combo.value = lang;
+          combo.dispatchEvent(new Event('change'));
+        }
+      }
     } catch (err) {
       console.warn('Could not persist language preference:', err);
     }
