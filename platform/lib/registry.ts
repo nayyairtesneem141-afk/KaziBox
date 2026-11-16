@@ -950,9 +950,9 @@ export async function provisionModuleCredentials(
   let targetCompany = companyId || DEFAULT_COMPANY_ID;
   const store = getStore();
 
-  const supabase: any = isSupabaseConfigured()
-    ? createAdminClient() || createServerClient()
-    : null;
+  const supabase: any =
+    (typeof globalThis !== 'undefined' && (globalThis as any).__kaziboxSupabaseAdminOverride) ||
+    (isSupabaseConfigured() ? createAdminClient() || createServerClient() : null);
 
   // Credential persistence must fail closed: require valid persistent Supabase admin connection in staging/production
   if ((env === 'staging' || env === 'production') && !supabase) {

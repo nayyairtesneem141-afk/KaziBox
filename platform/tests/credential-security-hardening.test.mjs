@@ -188,16 +188,24 @@ await test('Failed Supabase insert throws DATABASE_PERSISTENCE_ERROR and returns
   const oldOverride = globalThis.__kaziboxSupabaseAdminOverride;
   try {
     const chainable = {
+      then(resolve) { return Promise.resolve({ error: null }).then(resolve); },
       select() { return chainable; },
-      delete() { return Promise.resolve({ error: null }); },
+      delete() { return chainable; },
       eq() { return chainable; },
       or() { return chainable; },
       ilike() { return chainable; },
+      limit() { return chainable; },
       maybeSingle() { return Promise.resolve({ data: { id: '11111111-1111-4111-8111-111111111111' }, error: null }); },
       insert() {
         return {
           select() {
             return {
+              single() {
+                return Promise.resolve({
+                  data: null,
+                  error: { message: 'connection pool timeout: database unreachable' },
+                });
+              },
               maybeSingle() {
                 return Promise.resolve({
                   data: null,
