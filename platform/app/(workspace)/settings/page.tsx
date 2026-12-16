@@ -7,11 +7,11 @@ import { useTranslation, Language } from '@/lib/i18n';
 import { updateWorkspace } from '@/lib/workspace';
 
 export default function SettingsPage() {
-  const { user, workspace, refreshSession } = useSession();
+  const { user, workspace, refreshSession, signOut } = useSession();
   const { t, language, setLanguage } = useTranslation();
 
   const [companyName, setCompanyName] = useState(workspace?.name || '');
-  const [country, setCountry] = useState(workspace?.country || 'Côte d’Ivoire');
+  const [country, setCountry] = useState(workspace?.country || 'CÃ´te dâ€™Ivoire');
   const [currency, setCurrency] = useState(workspace?.currency || 'XOF');
   const [selectedLanguage, setSelectedLanguage] = useState<Language>(
     (workspace?.language as Language) || language
@@ -26,36 +26,36 @@ export default function SettingsPage() {
   if (!canManage) {
     return (
       <div className="bg-white rounded-2xl p-8 border border-[#E5E7EB] text-center max-w-lg mx-auto mt-12">
-        <h2 className="text-xl font-bold text-[#1F2937] mb-2">Accès restreint</h2>
+        <h2 className="text-xl font-bold text-[#1F2937] mb-2">AccÃ¨s restreint</h2>
         <p className="text-sm text-[#6B7280]">
-          Vous n'avez pas l'autorisation d'accéder aux paramètres de cet espace de travail.
+          Vous n'avez pas l'autorisation d'accÃ©der aux paramÃ¨tres de cet espace de travail.
         </p>
       </div>
     );
   }
 
   const countryOptions = [
-    { value: 'Côte d’Ivoire', label: 'Côte d’Ivoire' },
-    { value: 'Sénégal', label: 'Sénégal' },
+    { value: 'CÃ´te dâ€™Ivoire', label: 'CÃ´te dâ€™Ivoire' },
+    { value: 'SÃ©nÃ©gal', label: 'SÃ©nÃ©gal' },
     { value: 'Cameroun', label: 'Cameroun' },
     { value: 'Mali', label: 'Mali' },
     { value: 'Burkina Faso', label: 'Burkina Faso' },
-    { value: 'Bénin', label: 'Bénin' },
+    { value: 'BÃ©nin', label: 'BÃ©nin' },
     { value: 'Togo', label: 'Togo' },
-    { value: 'Guinée', label: 'Guinée' },
+    { value: 'GuinÃ©e', label: 'GuinÃ©e' },
     { value: 'France', label: 'France' },
   ];
 
   const currencyOptions = [
     { value: 'XOF', label: 'XOF (Franc CFA BCEAO)' },
     { value: 'XAF', label: 'XAF (Franc CFA BEAC)' },
-    { value: 'GNF', label: 'GNF (Franc Guinéen)' },
-    { value: 'EUR', label: 'EUR (€ Euro)' },
+    { value: 'GNF', label: 'GNF (Franc GuinÃ©en)' },
+    { value: 'EUR', label: 'EUR (â‚¬ Euro)' },
     { value: 'USD', label: 'USD ($ US Dollar)' },
   ];
 
   const languageOptions = [
-    { value: 'fr', label: 'Français (Défaut)' },
+    { value: 'fr', label: 'FranÃ§ais (DÃ©faut)' },
     { value: 'en', label: 'English' },
   ];
 
@@ -97,7 +97,7 @@ export default function SettingsPage() {
         {success && (
           <div className="mb-6 p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm font-semibold flex items-center justify-between">
             <span>{success}</span>
-            <span className="text-green-600 font-bold">✓</span>
+            <span className="text-green-600 font-bold">âœ“</span>
           </div>
         )}
 
@@ -107,7 +107,7 @@ export default function SettingsPage() {
               {t('settings.general_tab')}
             </h3>
             <p className="text-xs text-[#6B7280] mb-4">
-              Informations relatives à votre société ou établissement
+              Informations relatives Ã  votre sociÃ©tÃ© ou Ã©tablissement
             </p>
 
             <div className="space-y-4">
@@ -130,7 +130,7 @@ export default function SettingsPage() {
                   value={logoUrl}
                   onChange={(e) => setLogoUrl(e.target.value)}
                   placeholder="https://example.com/logo.png"
-                  helperText="Image ou logo carré pour l'en-tête"
+                  helperText="Image ou logo carrÃ© pour l'en-tÃªte"
                 />
               </div>
             </div>
@@ -141,7 +141,7 @@ export default function SettingsPage() {
               {t('settings.localization_tab')}
             </h3>
             <p className="text-xs text-[#6B7280] mb-4">
-              Définissez la monnaie des factures et la langue d'affichage
+              DÃ©finissez la monnaie des factures et la langue d'affichage
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -176,6 +176,23 @@ export default function SettingsPage() {
             </Button>
           </div>
         </form>
+      </Card>
+
+      {/* Security & Sign Out */}
+      <Card padding="md" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-[17px] font-extrabold text-[#262626]">
+            {language === 'fr' ? 'Sécurité du compte' : 'Account security'}
+          </h2>
+          <p className="text-sm text-[#6b6b6b]">
+            {language === 'fr'
+              ? 'Déconnectez-vous de cet appareil en toute sécurité.'
+              : 'Sign out safely from this device.'}
+          </p>
+        </div>
+        <Button variant="danger" size="sm" onClick={() => signOut()}>
+          {t('nav.logout')}
+        </Button>
       </Card>
     </div>
   );

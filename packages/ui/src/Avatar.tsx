@@ -40,7 +40,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   // Consistent background colors based on initials
   return (
     <div
-      className={`rounded-full bg-[var(--kazibox-primary-soft,#F3E8FF)] text-[var(--kazibox-primary,#6D28D9)] border border-[#DDD6FE] flex items-center justify-center select-none shrink-0 ${sizeMap[size]} ${className}`}
+      className={`rounded-full bg-[#e6f4f5] text-[#075065] border border-[#075065]/15 flex items-center justify-center select-none shrink-0 ${sizeMap[size]} ${className}`}
       aria-label={name}
     >
       {getInitials(name)}

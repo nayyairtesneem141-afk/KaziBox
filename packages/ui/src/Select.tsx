@@ -17,19 +17,19 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     const selectId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
 
     return (
-      <div className="w-full flex flex-col gap-1.5">
+      <div className="w-full flex flex-col gap-2">
         {label && (
-          <label htmlFor={selectId} className="text-sm font-semibold text-[#1F2937]">
+          <label htmlFor={selectId} className="text-[15px] leading-[22px] font-medium text-[#262626]">
             {label}
-            {props.required && <span className="text-red-500 ml-1">*</span>}
+            {props.required && <span className="text-[#b42318] ml-1">*</span>}
           </label>
         )}
         <div className="relative flex items-center">
           <select
             id={selectId}
             ref={ref}
-            className={`w-full min-h-[46px] px-4 py-2.5 rounded-xl border bg-white text-base text-[#1F2937] transition-all duration-150 appearance-none focus:outline-none focus:ring-2 focus:ring-[var(--kazibox-primary,#6D28D9)] focus:border-transparent disabled:bg-[#F3F4F6] disabled:cursor-not-allowed pr-10 cursor-pointer ${
-              error ? 'border-red-500 focus:ring-red-500' : 'border-[var(--kazibox-border,#E5E7EB)] hover:border-[#D1D5DB]'
+            className={`w-full min-h-[56px] px-4 py-3 rounded-[18px] border bg-[#f0f0ed] text-[17px] leading-[26px] text-[#262626] transition-all duration-150 appearance-none focus:outline-none focus:ring-2 focus:ring-[#075065]/20 focus:border-[#075065] disabled:bg-[#ededea] disabled:text-[#6b6b6b] disabled:cursor-not-allowed pr-10 cursor-pointer ${
+              error ? 'border-[#b42318] focus:ring-[#b42318]/20 focus:border-[#b42318]' : 'border-transparent hover:border-[rgba(38,38,38,0.12)]'
             } ${className}`}
             {...props}
           >
@@ -39,14 +39,14 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
               </option>
             ))}
           </select>
-          <div className="absolute right-3.5 pointer-events-none text-[#6B7280]">
+          <div className="absolute right-4 pointer-events-none text-[#6b6b6b]">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
             </svg>
           </div>
         </div>
-        {error && <p className="text-sm font-medium text-red-600">{error}</p>}
-        {!error && helperText && <p className="text-xs text-[#6B7280]">{helperText}</p>}
+        {error && <p className="text-sm font-medium text-[#b42318]">{error}</p>}
+        {!error && helperText && <p className="text-xs text-[#6b6b6b]">{helperText}</p>}
       </div>
     );
   }

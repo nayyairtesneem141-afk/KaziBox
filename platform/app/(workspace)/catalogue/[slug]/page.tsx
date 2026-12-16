@@ -3,10 +3,18 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Card, Button, Badge } from '@kazibox/ui';
+import {
+  AppRow,
+  Badge,
+  BottomSheet,
+  Button,
+  Card,
+  CheckmarkRow,
+  ChoiceRow,
+} from '@kazibox/ui';
 import { useTranslation, localize, localizeArray } from '@/lib/i18n';
 import { useSession } from '@/lib/useSession';
-import { getModule, activateModule } from '@/lib/modules';
+import { getModule, getModules, activateModule } from '@/lib/modules';
 import { getSubscription } from '@/lib/billing';
 import { ModuleManifest, Subscription } from '@kazibox/sdk';
 
@@ -16,45 +24,69 @@ export default function ModulePresentationPage() {
   const slug = params?.slug as string;
 
   const { t, language } = useTranslation();
-  const { user, workspace } = useSession();
+  const { user, workspace, allWorkspaces, switchCompany } = useSession();
 
   const [moduleData, setModuleData] = useState<ModuleManifest | null>(null);
+  const [similarModules, setSimilarModules] = useState<ModuleManifest[]>([]);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [loading, setLoading] = useState(true);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [activeScreenshot, setActiveScreenshot] = useState(0);
+  const [chooseBusinessOpen, setChooseBusinessOpen] = useState(false);
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>('');
   const [activating, setActivating] = useState(false);
-  const [isPlayingVideo, setIsPlayingVideo] = useState(false);
 
   const role = user?.role || 'worker';
-  const isOwner = role === 'owner' || role === 'platform_admin';
+  const isOwner = Boolean(user && (role === 'owner' || role === 'platform_admin'));
 
   const loadData = async () => {
-    if (!slug || !workspace) return;
-    const [mod, sub] = await Promise.all([
+    if (!slug) return;
+    setLoading(true);
+    const [mod, allMods, sub] = await Promise.all([
       getModule(slug),
-      getSubscription(workspace.company_id),
+      getModules(),
+      workspace ? getSubscription(workspace.company_id) : Promise.resolve(null),
     ]);
     setModuleData(mod);
+    if (mod) {
+      setSimilarModules(
+        allMods
+          .filter((m) => m.id !== mod.id && m.status === 'published')
+          .slice(0, 3)
+      );
+    }
     setSubscription(sub);
+    if (workspace?.company_id) {
+      setSelectedWorkspaceId(workspace.company_id);
+    }
     setLoading(false);
   };
 
   useEffect(() => {
     loadData();
-  }, [slug, workspace]);
+  }, [slug, workspace?.company_id]);
+
+  // Esc key closes gallery viewer
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setGalleryOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   if (loading) {
     return (
       <div className="min-h-[400px] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[var(--kazibox-primary,#6D28D9)] border-t-transparent rounded-full animate-spin" />
+        <div className="w-10 h-10 border-4 border-[#075065] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!moduleData) {
     return (
-      <div className="max-w-md mx-auto my-12 text-center">
-        <h2 className="text-xl font-bold text-[#1F2937] mb-2">{t('catalogue.module_not_found')}</h2>
+      <div className="max-w-md mx-auto my-12 text-center space-y-4">
+        <h2 className="text-xl font-extrabold text-[#262626]">{t('catalogue.module_not_found')}</h2>
         <Link href="/modules/catalogue">
           <Button variant="outline">&larr; {t('catalogue.back_to_catalogue')}</Button>
         </Link>
@@ -66,14 +98,15 @@ export default function ModulePresentationPage() {
   const moduleTagline = localize(moduleData.tagline, language);
   const moduleDescription = localize(moduleData.description, language) || moduleTagline;
   const features = localizeArray(moduleData.features, language);
+  const screenshots = Array.isArray(moduleData.screenshots) ? moduleData.screenshots : [];
 
   const isFree = moduleData.pricing_type === 'free';
   const isSubscribed =
     isFree ||
     Boolean(
       subscription &&
-      (subscription.status === 'active' || subscription.status === 'expiring_soon') &&
-      (subscription.planId === 'all_access' || subscription.includedModuleIds.includes(moduleData.id))
+        (subscription.status === 'active' || subscription.status === 'expiring_soon') &&
+        (subscription.planId === 'all_access' || subscription.includedModuleIds.includes(moduleData.id))
     );
 
   const isComingSoon = moduleData.status === 'coming_soon';
@@ -84,376 +117,330 @@ export default function ModulePresentationPage() {
     ? `${moduleData.pricePerMonth.amount.toLocaleString()} ${moduleData.pricePerMonth.currency} ${t('billing.per_month')}`
     : t('billing.custom_price');
 
-  const handleActivate = async () => {
-    if (!workspace) return;
-
+  const performActivation = async (targetCompanyId: string) => {
     if (isFree) {
-      setActivating(true);
-      await activateModule(workspace.company_id, moduleData.id);
-      setActivating(false);
       router.push(moduleData.entryUrl || `/modules/${moduleData.slug}`);
       return;
     }
-
+    if (!user) {
+      router.push(`/login?redirect=${encodeURIComponent(`/modules/catalogue/${moduleData.slug || moduleData.id}`)}`);
+      return;
+    }
     if (!isOwner) return;
 
-    if (isSubscribed) {
-      router.push(moduleData.entryUrl || `/modules/${moduleData.slug}`);
-      return;
+    if (workspace && targetCompanyId !== workspace.company_id) {
+      await switchCompany(targetCompanyId);
     }
 
-    // Check if covered by current subscription
-    const isCovered =
-      subscription &&
-      (subscription.status === 'active' || subscription.status === 'expiring_soon') &&
-      (subscription.planId === 'all_access' || subscription.includedModuleIds.includes(moduleData.id));
-
-    if (isCovered) {
+    if (isSubscribed) {
       setActivating(true);
-      await activateModule(workspace.company_id, moduleData.id);
+      await activateModule(targetCompanyId, moduleData.id);
       setActivating(false);
       router.push(moduleData.entryUrl || `/modules/${moduleData.slug}`);
     } else {
-      // Redirect to plan selection with module preselected
       router.push(`/billing?plan=single&module=${moduleData.id}`);
     }
   };
 
-  const screenshots = moduleData.screenshots?.length
-    ? moduleData.screenshots
-    : [
-        'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
-      ];
+  const handlePrimaryAction = async () => {
+    if (isFree) {
+      router.push(moduleData.entryUrl || `/modules/${moduleData.slug}`);
+      return;
+    }
+    if (!user || !workspace) {
+      router.push(`/login?redirect=${encodeURIComponent(`/modules/catalogue/${moduleData.slug || moduleData.id}`)}`);
+      return;
+    }
+    if (allWorkspaces.length > 1) {
+      setChooseBusinessOpen(true);
+      return;
+    }
+    await performActivation(workspace.company_id);
+  };
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto pb-12">
-      {/* Navigation Breadcrumb */}
-      <div className="flex items-center justify-between">
-        <Link
-          href="/modules/catalogue"
-          className="inline-flex items-center gap-2 text-sm font-bold text-[#6D28D9] hover:underline"
-        >
-          &larr; {t('catalogue.back_to_catalogue')}
+    <div className="space-y-8 pb-12">
+      {/* Breadcrumb */}
+      <div className="flex items-center gap-2 text-sm text-[#6b6b6b] font-semibold">
+        <Link href="/modules/catalogue" className="hover:text-[#075065]">
+          {language === 'fr' ? 'Applications' : 'Applications'}
         </Link>
-
-        <div className="flex items-center gap-2">
-          {isFree ? (
-            <Badge variant="green" size="md">
-              ✓ {t('catalogue.badge_free')}
-            </Badge>
-          ) : isSubscribed ? (
-            <Badge variant="green" size="md">
-              ✓ {t('catalogue.status_active')}
-            </Badge>
-          ) : isComingSoon ? (
-            <Badge variant="gray" size="md">
-              {t('catalogue.status_coming_soon')}
-            </Badge>
-          ) : (
-            <Badge variant="purple" size="md">
-              {t('catalogue.status_available')}
-            </Badge>
-          )}
-        </div>
+        <span>&rsaquo;</span>
+        <span className="text-[#262626] font-bold">{moduleName}</span>
       </div>
 
-      {/* Hero Header Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E7EB] shadow-sm relative overflow-hidden">
-        <div
-          className="absolute top-0 left-0 right-0 h-2"
-          style={{ backgroundColor: moduleData.accentColor }}
-        />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="flex items-start sm:items-center gap-5">
-            <div
-              className="w-20 h-20 rounded-3xl flex items-center justify-center text-4xl shadow-md border border-black/5 shrink-0"
-              style={{
-                backgroundColor: `${moduleData.accentColor}18`,
-                color: moduleData.accentColor,
-              }}
-            >
-              {moduleData.logo}
-            </div>
-
-            <div>
-              <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
-                <h1 className="text-2xl sm:text-3xl font-black text-[#1F2937]">
-                  {moduleName}
-                </h1>
-                <Badge variant="purple" size="sm">
-                  v{moduleData.version}
-                </Badge>
-                {isFree && (
-                  <Badge variant="green" size="sm">
-                    {t('catalogue.badge_free')}
-                  </Badge>
-                )}
-                {moduleData.kind === 'external' && (
-                  <Badge variant="yellow" size="sm">
-                    {t('catalogue.external_developer')}
-                  </Badge>
-                )}
-              </div>
-              <p className="text-base text-[#4B5563] font-medium leading-snug">
-                {moduleTagline}
-              </p>
-              <div className="flex items-center gap-4 text-xs text-[#6B7280] mt-2">
-                <span>
-                  {t('catalogue.developed_by')} :{' '}
-                  <strong className="text-[#1F2937]">{moduleData.developer}</strong>
-                </span>
-                <span>&bull;</span>
-                <span>PWA 100% Compatible</span>
-              </div>
-            </div>
+      {/* Hero + Activation Card */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 rounded-[28px] bg-[#075065] text-white p-6 sm:p-8 shadow-[0_8px_24px_0_rgba(8,46,38,0.16)] space-y-4">
+          <div className="w-14 h-14 rounded-[18px] bg-white/15 flex items-center justify-center text-3xl">
+            {moduleData.logo || '📦'}
           </div>
-
-          {/* Pricing Box & Activation CTA */}
-          <div className="bg-[#F9FAFB] rounded-2xl p-5 border border-[#E5E7EB] min-w-[260px] flex flex-col justify-between shrink-0">
-            <div className="mb-4">
-              <span className="text-xs font-semibold text-[#6B7280] block">
-                {isFree ? t('catalogue.badge_free') : t('catalogue.subscription_price') + ' :'}
-              </span>
-              <div className={`text-2xl font-black ${isFree ? 'text-emerald-700' : 'text-[#1F2937]'} mt-0.5`}>
-                {priceStr}
-              </div>
-              {!isFree && (
-                <span className="text-[11px] text-[#059669] font-bold block mt-0.5">
-                  {t('billing.annual_discount_hint')}
-                </span>
-              )}
-            </div>
-
-            {isFree ? (
-              <Button
-                variant="primary"
-                size="lg"
-                className="w-full font-bold"
-                onClick={handleActivate}
-              >
-                🚀 {t('catalogue.open_tool')}
-              </Button>
-            ) : isOwner ? (
-              isSubscribed ? (
-                <Link href={moduleData.entryUrl || `/modules/${moduleData.slug}`}>
-                  <Button variant="secondary" size="lg" className="w-full font-bold">
-                    🚀 {t('catalogue.open_module')}
-                  </Button>
-                </Link>
-              ) : (
-                <Button
-                  variant="primary"
-                  size="lg"
-                  className="w-full font-black text-sm"
-                  disabled={isComingSoon || activating}
-                  onClick={handleActivate}
-                >
-                  {activating
-                    ? t('common.loading')
-                    : isComingSoon
-                    ? t('catalogue.coming_soon')
-                    : t('catalogue.activate_module_now')}
-                </Button>
-              )
-            ) : (
-              <div className="text-center p-2 rounded-xl bg-gray-100 text-xs text-[#6B7280]">
-                {t('catalogue.staff_no_billing')}
-              </div>
-            )}
+          <h1 className="text-[28px] leading-[36px] font-extrabold text-white">{moduleName}</h1>
+          <p className="text-[16px] leading-[24px] text-[#e6f4f5]">{moduleDescription}</p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Badge variant={isFree ? 'free' : 'included'} size="sm">
+              {isFree
+                ? language === 'fr'
+                  ? 'Outil gratuit'
+                  : 'Free tool'
+                : language === 'fr'
+                ? 'Application professionnelle'
+                : 'Business app'}
+            </Badge>
+            <Badge variant="neutral" size="sm">
+              {moduleData.category}
+            </Badge>
           </div>
         </div>
-      </div>
 
-      {/* Main Presentation Layout: 2 Columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column: Description, Features, Screenshots & Demo Video */}
-        <div className="lg:col-span-2 space-y-8">
-          {/* Detailed Description */}
-          <Card padding="lg">
-            <h3 className="text-lg font-bold text-[#1F2937] mb-3">
-              {t('catalogue.overview_title')}
-            </h3>
-            <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
-              {moduleDescription}
-            </p>
-          </Card>
-
-          {/* Key Features List */}
-          <Card padding="lg">
-            <h3 className="text-lg font-bold text-[#1F2937] mb-4">
-              {t('catalogue.key_features')}
-            </h3>
-            <div className="space-y-3">
-              {features.map((feat: string, idx: number) => (
-                <div key={idx} className="flex items-start gap-3">
-                  <div
-                    className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 mt-0.5"
-                    style={{
-                      backgroundColor: `${moduleData.accentColor}20`,
-                      color: moduleData.accentColor,
-                    }}
-                  >
-                    ✓
-                  </div>
-                  <span className="text-sm font-medium text-[#1F2937]">
-                    {localize(feat, language)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          {/* Screenshots Gallery */}
-          <Card padding="lg">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-[#1F2937]">
-                {t('catalogue.screenshots_gallery')}
-              </h3>
-              <span className="text-xs text-[#6B7280]">
-                {activeScreenshot + 1} / {screenshots.length}
+        <Card padding="lg" className="flex flex-col justify-between gap-5">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[14px] font-bold text-[#6b6b6b]">
+                {isFree
+                  ? language === 'fr'
+                    ? 'Accès immédiat'
+                    : 'Instant access'
+                  : language === 'fr'
+                  ? 'Tarif'
+                  : 'Pricing'}
               </span>
-            </div>
-
-            {/* Main Visual Frame */}
-            <div className="rounded-2xl overflow-hidden border border-[#E5E7EB] bg-black/5 aspect-video relative shadow-inner">
-              <img
-                src={screenshots[activeScreenshot]}
-                alt={moduleName}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1 rounded-xl text-xs text-white font-medium">
-                {moduleName} &bull; Interface responsive PWA
-              </div>
-            </div>
-
-            {/* Thumbnail Selectors */}
-            {screenshots.length > 1 && (
-              <div className="flex items-center gap-3 mt-4 overflow-x-auto pb-1">
-                {screenshots.map((src, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveScreenshot(idx)}
-                    className={`w-20 h-14 rounded-xl overflow-hidden border-2 transition-all shrink-0 ${
-                      activeScreenshot === idx
-                        ? 'border-[var(--kazibox-primary,#6D28D9)] scale-105 shadow-md'
-                        : 'border-[#E5E7EB] opacity-60 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={src} alt="thumb" className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </Card>
-
-          {/* Demo Video Placeholder */}
-          <Card padding="lg">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-bold text-[#1F2937]">
-                {t('catalogue.demo_video_title')}
-              </h3>
-              <Badge variant="yellow" size="sm">
-                1:45 &bull; FR / EN
+              <Badge variant={isFree ? 'free' : isSubscribed ? 'included' : 'neutral'} size="sm">
+                {isFree
+                  ? language === 'fr'
+                    ? 'Gratuit'
+                    : 'Free'
+                  : isSubscribed
+                  ? language === 'fr'
+                    ? 'Inclus'
+                    : 'Included'
+                  : language === 'fr'
+                  ? 'Flex'
+                  : 'Flex'}
               </Badge>
             </div>
-            <p className="text-xs text-[#6B7280] mb-4">
-              {t('catalogue.demo_video_subtitle')}
-            </p>
-
-            <div className="relative rounded-2xl overflow-hidden bg-[#111827] aspect-video flex items-center justify-center group shadow-md">
-              {!isPlayingVideo ? (
-                <>
-                  <img
-                    src={screenshots[0]}
-                    alt="video cover"
-                    className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <button
-                    onClick={() => setIsPlayingVideo(true)}
-                    className="absolute w-16 h-16 rounded-full bg-[var(--kazibox-primary,#6D28D9)] text-white flex items-center justify-center text-2xl shadow-xl hover:scale-110 transition-all cursor-pointer"
-                    aria-label="Play video"
-                  >
-                    ▶
-                  </button>
-                  <div className="absolute bottom-4 left-4 text-white text-xs font-semibold bg-black/60 px-3 py-1.5 rounded-xl backdrop-blur-sm">
-                    {t('catalogue.click_to_play')}
-                  </div>
-                </>
-              ) : (
-                <video
-                  src={moduleData.demoVideoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4'}
-                  controls
-                  autoPlay
-                  className="w-full h-full"
-                />
-              )}
-            </div>
-          </Card>
-        </div>
-
-        {/* Right Column: Technical Contract & Specifications */}
-        <div className="space-y-6">
-          <Card padding="lg">
-            <h4 className="text-base font-bold text-[#1F2937] mb-4">
-              {t('catalogue.tech_specs')}
-            </h4>
-
-            <div className="divide-y divide-[#E5E7EB] text-xs">
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-[#6B7280]">{t('catalogue.languages')}</span>
-                <span className="font-bold text-[#1F2937]">
-                  {moduleData.languages?.map((l) => l.toUpperCase()).join(' & ')}
-                </span>
-              </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-[#6B7280]">PWA Standard</span>
-                <span className="font-bold text-[#059669]">✓ {t('catalogue.compliant')}</span>
-              </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-[#6B7280]">{t('catalogue.financial_isolation')}</span>
-                <span className="font-bold text-[#6D28D9]">{t('catalogue.isolated')}</span>
-              </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-[#6B7280]">Type</span>
-                <span className="font-bold capitalize text-[#1F2937]">
-                  {moduleData.kind === 'external' ? t('catalogue.type_external') : t('catalogue.type_native')}
-                </span>
-              </div>
-
-              <div className="py-2.5 flex flex-col gap-1">
-                <span className="text-[#6B7280]">{t('catalogue.scopes_title')}</span>
-                <div className="flex flex-wrap gap-1 mt-1">
-                  {moduleData.scopes?.map((sc) => (
-                    <code
-                      key={sc}
-                      className="px-1.5 py-0.5 rounded bg-gray-100 text-[10px] font-mono text-[#374151]"
-                    >
-                      {sc}
-                    </code>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </Card>
-
-          {/* Financial Isolation Reminder */}
-          <div className="p-4 bg-[var(--kazibox-primary-soft,#F3E8FF)] border border-[#DDD6FE] rounded-2xl">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="font-bold text-sm text-[var(--kazibox-primary,#6D28D9)]">
-                🛡️ {t('catalogue.isolation_title')}
-              </span>
-            </div>
-            <p className="text-xs text-[#4B5563] leading-relaxed">
-              {t('catalogue.isolation_desc')}
+            <p className="text-[21px] font-extrabold text-[#262626]">{priceStr}</p>
+            <p className="text-[14px] text-[#6b6b6b]">
+              {isComingSoon
+                ? language === 'fr'
+                  ? 'Bientôt disponible sur la plateforme.'
+                  : 'Coming soon to KaziBox.'
+                : isSubscribed
+                ? language === 'fr'
+                  ? 'Prêt à être ouvert dans votre espace.'
+                  : 'Ready to launch in your workspace.'
+                : language === 'fr'
+                ? 'Activé en un clic via votre abonnement Flex.'
+                : 'Activate in one click with your Flex plan.'}
             </p>
           </div>
-        </div>
+
+          <Button
+            variant="primary"
+            fullWidth
+            size="lg"
+            disabled={isComingSoon || (Boolean(user) && !isFree && !isOwner && !isSubscribed)}
+            isLoading={activating}
+            onClick={handlePrimaryAction}
+          >
+            {isComingSoon
+              ? language === 'fr'
+                ? 'Bientôt disponible'
+                : 'Coming soon'
+              : isFree
+              ? language === 'fr'
+                ? 'Utiliser gratuitement'
+                : 'Use for free'
+              : isSubscribed
+              ? language === 'fr'
+                ? 'Ouvrir / Activer'
+                : 'Open / Activate'
+              : language === 'fr'
+              ? 'Activer'
+              : 'Activate'}
+          </Button>
+        </Card>
       </div>
+
+      {/* Screenshots / Previews */}
+      {screenshots.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[21px] font-extrabold text-[#262626]">
+              {language === 'fr' ? 'Aperçus' : 'Previews'}
+            </h2>
+            {screenshots.length > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveScreenshot(0);
+                  setGalleryOpen(true);
+                }}
+                className="text-[15px] font-bold text-[#075065] hover:underline cursor-pointer"
+              >
+                {language === 'fr' ? 'Voir la galerie →' : 'View gallery →'}
+              </button>
+            )}
+          </div>
+          <div className="flex gap-4 overflow-x-auto pb-2">
+            {screenshots.map((src, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => {
+                  setActiveScreenshot(idx);
+                  setGalleryOpen(true);
+                }}
+                className="w-[180px] sm:w-[220px] shrink-0 rounded-[24px] overflow-hidden border border-[rgba(38,38,38,0.08)] bg-white p-2 hover:shadow-md transition-shadow cursor-pointer text-left"
+              >
+                <img
+                  src={src}
+                  alt={`${moduleName} ${idx + 1}`}
+                  className="w-full h-[240px] object-cover rounded-[18px] bg-[#f5f5f3]"
+                />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Features ("Ce que vous pouvez faire") */}
+      {features.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-[21px] font-extrabold text-[#262626]">
+            {language === 'fr' ? 'Ce que vous pouvez faire' : 'What you can do'}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {features.map((feat, idx) => (
+              <CheckmarkRow key={idx} label={feat} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Similar Apps */}
+      {similarModules.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[21px] font-extrabold text-[#262626]">
+              {language === 'fr' ? 'Applications similaires' : 'Similar applications'}
+            </h2>
+            <Link href="/modules/catalogue" className="text-[15px] font-bold text-[#075065] hover:underline">
+              {language === 'fr' ? 'Voir tout →' : 'See all →'}
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {similarModules.map((sim) => (
+              <AppRow
+                key={sim.id}
+                title={localize(sim.name, language)}
+                subtitle={localize(sim.tagline, language)}
+                icon={<span className="text-xl">{sim.logo || '📦'}</span>}
+                badge={
+                  sim.pricing_type === 'free' ? (
+                    <Badge variant="free" size="sm">
+                      {language === 'fr' ? 'Gratuit' : 'Free'}
+                    </Badge>
+                  ) : (
+                    <Badge variant="included" size="sm">
+                      {language === 'fr' ? 'Inclus' : 'Included'}
+                    </Badge>
+                  )
+                }
+                onClick={() => router.push(`/modules/catalogue/${sim.slug || sim.id}`)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Gallery Modal */}
+      {galleryOpen && screenshots.length > 0 && (
+        <div className="fixed inset-0 z-50 bg-[#262626]/90 flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl bg-white rounded-[28px] p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-[18px] font-extrabold text-[#262626]">
+                  {moduleName} • {language === 'fr' ? 'Aperçus' : 'Previews'}
+                </h3>
+                <p className="text-xs font-bold text-[#6b6b6b]">
+                  {activeScreenshot + 1} / {screenshots.length}
+                </p>
+              </div>
+              <Button variant="round-stone" onClick={() => setGalleryOpen(false)} aria-label="Fermer">
+                ✕
+              </Button>
+            </div>
+            <img
+              src={screenshots[activeScreenshot]}
+              alt={`${moduleName} preview ${activeScreenshot + 1}`}
+              className="w-full max-h-[65vh] object-contain rounded-[18px] bg-[#f5f5f3]"
+            />
+            {screenshots.length > 1 && (
+              <div className="flex items-center justify-between">
+                <Button
+                  variant="round-stone"
+                  onClick={() =>
+                    setActiveScreenshot((prev) => (prev - 1 + screenshots.length) % screenshots.length)
+                  }
+                >
+                  &lt;
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setActiveScreenshot((prev) => (prev + 1) % screenshots.length)}
+                >
+                  &gt;
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Step 2: Choose Business Sheet */}
+      <BottomSheet
+        isOpen={chooseBusinessOpen}
+        onClose={() => setChooseBusinessOpen(false)}
+        title={
+          language === 'fr'
+            ? 'Pour quelle activité souhaitez-vous utiliser cette application ?'
+            : 'Which business would you like to use this app for?'
+        }
+        surface="stone"
+      >
+        <div className="space-y-3">
+          {allWorkspaces.map((ws) => (
+            <ChoiceRow
+              key={ws.company_id}
+              title={ws.name}
+              subtitle={`${ws.country} • ${ws.currency}`}
+              icon={<span>🏪</span>}
+              selected={selectedWorkspaceId === ws.company_id}
+              onClick={() => setSelectedWorkspaceId(ws.company_id)}
+            />
+          ))}
+          <Link
+            href="/new-workspace"
+            className="flex items-center gap-3 p-4 rounded-[24px] bg-white border border-[rgba(38,38,38,0.08)] font-bold text-[#075065] hover:bg-[#e8f5e6] transition-colors"
+          >
+            <span className="w-10 h-10 rounded-full bg-[#e8f5e6] flex items-center justify-center">+</span>
+            <span>{language === 'fr' ? 'Ajouter une activité' : 'Add a business'}</span>
+          </Link>
+          <Button
+            variant="primary"
+            fullWidth
+            isLoading={activating}
+            onClick={() => {
+              setChooseBusinessOpen(false);
+              performActivation(selectedWorkspaceId || workspace!.company_id);
+            }}
+          >
+            {language === 'fr' ? 'Activer l’application' : 'Activate application'}
+          </Button>
+        </div>
+      </BottomSheet>
     </div>
   );
 }

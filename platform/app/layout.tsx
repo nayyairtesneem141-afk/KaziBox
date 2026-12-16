@@ -3,6 +3,7 @@ import './globals.css';
 import { platformConfig } from '@/config';
 import { I18nProvider } from '@/lib/i18n';
 import { PwaProvider } from '@/lib/pwa';
+import { SessionProvider } from '@/lib/useSession';
 import { PwaBanners } from './components/PwaBanners';
 import { GoogleTranslator } from './components/GoogleTranslator';
 
@@ -47,13 +48,15 @@ export default function RootLayout({
         <link rel="icon" href="/icon.png" />
         <link rel="apple-touch-icon" href="/icon.png" />
       </head>
-      <body className="min-h-screen bg-white text-[#1F2937] antialiased selection:bg-[#F3E8FF] selection:text-[#6D28D9]">
+      <body className="min-h-screen bg-[#f5f5f3] text-[#262626] antialiased selection:bg-[#e6f4f5] selection:text-[#075065]">
         <I18nProvider>
-          <PwaProvider>
-            <PwaBanners />
-            <GoogleTranslator />
-            {children}
-          </PwaProvider>
+          <SessionProvider>
+            <PwaProvider>
+              <PwaBanners />
+              <GoogleTranslator />
+              {children}
+            </PwaProvider>
+          </SessionProvider>
         </I18nProvider>
       </body>
     </html>

@@ -91,29 +91,31 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#f5f5f3] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       {/* Top Bar */}
       <div className="sm:mx-auto sm:w-full sm:max-w-lg flex items-center justify-between mb-4">
         <Link href="/" className="inline-flex items-center gap-2">
-          <img src={platformConfig.logo} alt={platformConfig.platformName} className="h-10 w-auto object-contain" />
+          <img src={platformConfig.logo} alt={platformConfig.platformName} className="h-9 w-auto object-contain" />
         </Link>
-        <div className="flex items-center bg-white rounded-xl p-1 border border-[#E5E7EB] shadow-sm">
+        <div className="flex items-center bg-white rounded-full p-1 border border-[rgba(38,38,38,0.08)] shadow-sm">
           <button
+            type="button"
             onClick={() => setLanguage('fr')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+            className={`px-3 py-1 rounded-full text-xs font-extrabold transition-colors cursor-pointer ${
               language === 'fr'
-                ? 'bg-[var(--kazibox-primary,#6D28D9)] text-white'
-                : 'text-[#6B7280]'
+                ? 'bg-[#075065] text-white'
+                : 'text-[#6b6b6b]'
             }`}
           >
             FR
           </button>
           <button
+            type="button"
             onClick={() => setLanguage('en')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+            className={`px-3 py-1 rounded-full text-xs font-extrabold transition-colors cursor-pointer ${
               language === 'en'
-                ? 'bg-[var(--kazibox-primary,#6D28D9)] text-white'
-                : 'text-[#6B7280]'
+                ? 'bg-[#075065] text-white'
+                : 'text-[#6b6b6b]'
             }`}
           >
             EN

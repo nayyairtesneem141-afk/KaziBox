@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import { Card, Input, Select, Button, Avatar, Badge } from '@kazibox/ui';
@@ -21,27 +21,27 @@ export default function ProfilePage() {
 
   // Company form state
   const [companyName, setCompanyName] = useState(workspace?.name || '');
-  const [country, setCountry] = useState(workspace?.country || 'Côte d’Ivoire');
+  const [country, setCountry] = useState(workspace?.country || 'CÃ´te dâ€™Ivoire');
   const [currency, setCurrency] = useState(workspace?.currency || 'XOF');
   const [companySuccess, setCompanySuccess] = useState('');
   const [companyLoading, setCompanyLoading] = useState(false);
 
   const countryOptions = [
-    { value: 'Côte d’Ivoire', label: 'Côte d’Ivoire' },
-    { value: 'Sénégal', label: 'Sénégal' },
+    { value: 'CÃ´te dâ€™Ivoire', label: 'CÃ´te dâ€™Ivoire' },
+    { value: 'SÃ©nÃ©gal', label: 'SÃ©nÃ©gal' },
     { value: 'Cameroun', label: 'Cameroun' },
     { value: 'Mali', label: 'Mali' },
     { value: 'Burkina Faso', label: 'Burkina Faso' },
-    { value: 'Bénin', label: 'Bénin' },
+    { value: 'BÃ©nin', label: 'BÃ©nin' },
     { value: 'Togo', label: 'Togo' },
-    { value: 'Guinée', label: 'Guinée' },
+    { value: 'GuinÃ©e', label: 'GuinÃ©e' },
   ];
 
   const currencyOptions = [
     { value: 'XOF', label: 'XOF (Franc CFA BCEAO)' },
     { value: 'XAF', label: 'XAF (Franc CFA BEAC)' },
-    { value: 'GNF', label: 'GNF (Franc Guinéen)' },
-    { value: 'EUR', label: 'EUR (€ Euro)' },
+    { value: 'GNF', label: 'GNF (Franc GuinÃ©en)' },
+    { value: 'EUR', label: 'EUR (â‚¬ Euro)' },
     { value: 'USD', label: 'USD ($ US Dollar)' },
   ];
 
@@ -89,7 +89,7 @@ export default function ProfilePage() {
           onClick={() => setActiveTab('user')}
           className={`pb-3 px-4 font-bold text-base border-b-2 transition-all min-h-[44px] ${
             activeTab === 'user'
-              ? 'border-[var(--kazibox-primary,#6D28D9)] text-[var(--kazibox-primary,#6D28D9)]'
+              ? 'border-[var(--kazibox-primary,#075065)] text-[var(--kazibox-primary,#075065)]'
               : 'border-transparent text-[#6B7280] hover:text-[#1F2937]'
           }`}
         >
@@ -99,7 +99,7 @@ export default function ProfilePage() {
           onClick={() => setActiveTab('company')}
           className={`pb-3 px-4 font-bold text-base border-b-2 transition-all min-h-[44px] ${
             activeTab === 'company'
-              ? 'border-[var(--kazibox-primary,#6D28D9)] text-[var(--kazibox-primary,#6D28D9)]'
+              ? 'border-[var(--kazibox-primary,#075065)] text-[var(--kazibox-primary,#075065)]'
               : 'border-transparent text-[#6B7280] hover:text-[#1F2937]'
           }`}
         >
@@ -145,7 +145,7 @@ export default function ProfilePage() {
                 type="email"
                 disabled
                 value={user?.email || ''}
-                helperText="L'adresse email ne peut pas être modifiée ici."
+                helperText="L'adresse email ne peut pas Ãªtre modifiÃ©e ici."
               />
               <Input
                 label={t('profile.phone')}
@@ -170,7 +170,7 @@ export default function ProfilePage() {
         <Card padding="lg">
           <div className="flex items-center justify-between pb-6 border-b border-[#E5E7EB] mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-[var(--kazibox-primary-soft,#F3E8FF)] text-[var(--kazibox-primary,#6D28D9)] font-black text-xl flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-[var(--kazibox-primary-soft,#e6f4f5)] text-[var(--kazibox-primary,#075065)] font-black text-xl flex items-center justify-center">
                 {workspace?.name ? workspace.name.charAt(0).toUpperCase() : 'C'}
               </div>
               <div>

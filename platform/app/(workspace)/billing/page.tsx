@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
@@ -56,7 +56,7 @@ function BillingPageContent() {
   const [paymentMethod, setPaymentMethod] = useState<'mobile_money' | 'card'>('mobile_money');
   const [operator, setOperator] = useState('Wave');
   const [phoneNumber, setPhoneNumber] = useState('+225 07 12 34 56');
-  const [cardNumber, setCardNumber] = useState('4242 •••• •••• 4242');
+  const [cardNumber, setCardNumber] = useState('4242 â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ 4242');
   const [cardExpiry, setCardExpiry] = useState('12/28');
   const [cardCvc, setCardCvc] = useState('123');
   const [cardName, setCardName] = useState(user?.name || 'Mamadou Diallo');
@@ -151,7 +151,7 @@ function BillingPageContent() {
           if (typeof window !== 'undefined') {
             sessionStorage.removeItem('kazibox_pending_checkout');
           }
-          alert('Session de paiement expirée ou non autorisée pour cet espace.');
+          alert('Session de paiement expirÃ©e ou non autorisÃ©e pour cet espace.');
           return true;
         }
         setPollingErrorCount((prev) => prev + 1);
@@ -377,7 +377,7 @@ function BillingPageContent() {
     try {
       const isTerminal = await checkStatus(pendingReference);
       if (!isTerminal) {
-        alert("Le paiement est toujours en attente de validation par l'opérateur. Veuillez patienter quelques instants.");
+        alert("Le paiement est toujours en attente de validation par l'opÃ©rateur. Veuillez patienter quelques instants.");
       }
     } finally {
       setIsCheckingStatus(false);
@@ -464,7 +464,7 @@ function BillingPageContent() {
     return (
       <div className="bg-white rounded-3xl p-8 border border-[#E5E7EB] text-center max-w-lg mx-auto mt-12 shadow-sm">
         <div className="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4 font-black text-2xl">
-          🔒
+          ðŸ”’
         </div>
         <h2 className="text-xl font-bold text-[#1F2937] mb-2">
           {t('billing.restricted_title')}
@@ -484,7 +484,7 @@ function BillingPageContent() {
   if (loading) {
     return (
       <div className="min-h-[400px] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[var(--kazibox-primary,#6D28D9)] border-t-transparent rounded-full animate-spin" />
+        <div className="w-10 h-10 border-4 border-[var(--kazibox-primary,#075065)] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -511,32 +511,32 @@ function BillingPageContent() {
             }}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all min-h-[40px] ${
               activeTab === 'subscription'
-                ? 'bg-white text-[var(--kazibox-primary,#6D28D9)] shadow-sm'
+                ? 'bg-white text-[var(--kazibox-primary,#075065)] shadow-sm'
                 : 'text-[#6B7280] hover:text-[#1F2937]'
             }`}
           >
-            📋 {t('billing.tab_my_subscription')}
+            ðŸ“‹ {t('billing.tab_my_subscription')}
           </button>
           <button
             onClick={() => setActiveTab('plans')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all min-h-[40px] ${
               activeTab === 'plans'
-                ? 'bg-[var(--kazibox-primary,#6D28D9)] text-white shadow-sm'
+                ? 'bg-[var(--kazibox-primary,#075065)] text-white shadow-sm'
                 : 'text-[#6B7280] hover:text-[#1F2937]'
             }`}
           >
-            ⚡ {t('billing.tab_plans_checkout')}
+            âš¡ {t('billing.tab_plans_checkout')}
           </button>
         </div>
       </div>
 
       {/* Strict Financial Separation Guarantee Banner */}
-      <div className="p-4 bg-[var(--kazibox-primary-soft,#F3E8FF)] border border-[#DDD6FE] rounded-2xl flex items-start gap-3.5 shadow-sm">
-        <div className="w-9 h-9 rounded-xl bg-[var(--kazibox-primary,#6D28D9)] text-white flex items-center justify-center shrink-0 font-black text-sm">
-          ✓
+      <div className="p-4 bg-[var(--kazibox-primary-soft,#e6f4f5)] border border-[#DDD6FE] rounded-2xl flex items-start gap-3.5 shadow-sm">
+        <div className="w-9 h-9 rounded-xl bg-[var(--kazibox-primary,#075065)] text-white flex items-center justify-center shrink-0 font-black text-sm">
+          âœ“
         </div>
         <div className="text-xs sm:text-sm text-[#1F2937]">
-          <p className="font-extrabold text-[var(--kazibox-primary,#6D28D9)]">
+          <p className="font-extrabold text-[var(--kazibox-primary,#075065)]">
             {t('billing.separation_guarantee_title')}
           </p>
           <p className="text-[#4B5563] mt-0.5 leading-relaxed">
@@ -571,13 +571,13 @@ function BillingPageContent() {
                   </Badge>
                   {subscription?.renewAt && (() => {
                     const diffMs = new Date(subscription.renewAt).getTime() - Date.now();
-                    if (diffMs <= 0) return <Badge variant="red" size="sm">Expiré</Badge>;
+                    if (diffMs <= 0) return <Badge variant="red" size="sm">ExpirÃ©</Badge>;
                     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
                     const days = Math.floor(diffHours / 24);
                     const hours = diffHours % 24;
                     return (
                       <Badge variant={days > 1 ? 'green' : 'yellow'} size="sm">
-                        ⏱️ {days > 0 ? `${days}j ${hours}h restants` : `${hours}h restantes`}
+                        â±ï¸ {days > 0 ? `${days}j ${hours}h restants` : `${hours}h restantes`}
                       </Badge>
                     );
                   })()}
@@ -585,7 +585,7 @@ function BillingPageContent() {
                 <p className="text-xs sm:text-sm text-[#6B7280] mt-1">
                   {t('billing.workspace_consolidated_charge')} &bull;{' '}
                   {(subscription?.billingCycle as any) === 'flex'
-                    ? '⚡ KaziBox Flex (Pay As You Can)'
+                    ? 'âš¡ KaziBox Flex (Pay As You Can)'
                     : subscription?.billingCycle === 'yearly'
                     ? t('billing.yearly_cycle')
                     : t('billing.monthly_cycle')}
@@ -601,7 +601,7 @@ function BillingPageContent() {
                     setSelectedPlanId(subscription?.planId || 'single');
                   }}
                 >
-                  🔄 {t('billing.renew_subscription')}
+                  ðŸ”„ {t('billing.renew_subscription')}
                 </Button>
                 <Button
                   variant="primary"
@@ -610,7 +610,7 @@ function BillingPageContent() {
                     setActiveTab('plans');
                   }}
                 >
-                  ⚡ {t('billing.change_plan')}
+                  âš¡ {t('billing.change_plan')}
                 </Button>
               </div>
             </div>
@@ -641,7 +641,7 @@ function BillingPageContent() {
                             {localize(mod.name, language)}
                           </p>
                           <span className="text-[10px] text-[#059669] font-semibold">
-                            ✓ {t('billing.included')}
+                            âœ“ {t('billing.included')}
                           </span>
                         </div>
                       </div>
@@ -729,13 +729,13 @@ function BillingPageContent() {
                           variant={row.status === 'paid' ? 'green' : 'gray'}
                           size="sm"
                         >
-                          {row.status === 'paid' ? (language === 'fr' ? 'Payé' : 'Paid') : (language === 'fr' ? 'Échoué' : 'Failed')}
+                          {row.status === 'paid' ? (language === 'fr' ? 'PayÃ©' : 'Paid') : (language === 'fr' ? 'Ã‰chouÃ©' : 'Failed')}
                         </Badge>
                       </td>
                       <td className="py-3 px-2 text-right">
                         <button
                           onClick={() => alert(`${t('billing.download_pdf')} : ${row.invoiceNumber}`)}
-                          className="text-[var(--kazibox-primary,#6D28D9)] font-bold text-xs hover:underline cursor-pointer"
+                          className="text-[var(--kazibox-primary,#075065)] font-bold text-xs hover:underline cursor-pointer"
                         >
                           PDF
                         </button>
@@ -756,23 +756,23 @@ function BillingPageContent() {
         <div className="space-y-8">
           {/* Waiting for approval overlay */}
           {checkoutStage === 'waiting' && (
-            <Card padding="lg" className="text-center py-16 max-w-xl mx-auto border-2 border-[var(--kazibox-primary,#6D28D9)]">
+            <Card padding="lg" className="text-center py-16 max-w-xl mx-auto border-2 border-[var(--kazibox-primary,#075065)]">
               {isPollingTimeout ? (
                 <>
                   <div className="w-20 h-20 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mx-auto mb-6">
-                    ⏳
+                    â³
                   </div>
                   <Badge variant="yellow" size="md" className="mb-3">
-                    Délai de confirmation dépassé
+                    DÃ©lai de confirmation dÃ©passÃ©
                   </Badge>
                   <h3 className="text-2xl font-black text-[#1F2937] mb-2">
                     Confirmation en cours
                   </h3>
                   <p className="text-sm text-[#4B5563] max-w-md mx-auto leading-relaxed mb-4">
-                    La confirmation prend plus de temps que prévu auprès de votre opérateur. Si vous avez validé la transaction sur votre téléphone, cliquez ci-dessous pour actualiser l'état. Vos modules seront débloqués dès confirmation.
+                    La confirmation prend plus de temps que prÃ©vu auprÃ¨s de votre opÃ©rateur. Si vous avez validÃ© la transaction sur votre tÃ©lÃ©phone, cliquez ci-dessous pour actualiser l'Ã©tat. Vos modules seront dÃ©bloquÃ©s dÃ¨s confirmation.
                   </p>
                   <p className="text-xs text-[#6B7280] max-w-md mx-auto leading-relaxed mb-6">
-                    Référence : <span className="font-mono font-bold text-gray-700">{pendingReference}</span>
+                    RÃ©fÃ©rence : <span className="font-mono font-bold text-gray-700">{pendingReference}</span>
                   </p>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                     <Button
@@ -781,7 +781,7 @@ function BillingPageContent() {
                       onClick={handleManualCheck}
                       disabled={isCheckingStatus}
                     >
-                      {isCheckingStatus ? 'Vérification...' : '🔄 Vérifier à nouveau'}
+                      {isCheckingStatus ? 'VÃ©rification...' : 'ðŸ”„ VÃ©rifier Ã  nouveau'}
                     </Button>
                     <Button
                       variant="outline"
@@ -794,8 +794,8 @@ function BillingPageContent() {
                 </>
               ) : (
                 <>
-                  <div className="w-20 h-20 rounded-full bg-[var(--kazibox-primary-soft,#F3E8FF)] text-[var(--kazibox-primary,#6D28D9)] flex items-center justify-center text-3xl mx-auto mb-6 animate-pulse">
-                    ⚡
+                  <div className="w-20 h-20 rounded-full bg-[var(--kazibox-primary-soft,#e6f4f5)] text-[var(--kazibox-primary,#075065)] flex items-center justify-center text-3xl mx-auto mb-6 animate-pulse">
+                    âš¡
                   </div>
                   <Badge variant="purple" size="md" className="mb-3">
                     {t('billing.moteur_infrastructure_label')}
@@ -805,13 +805,13 @@ function BillingPageContent() {
                   </h3>
                   <p className="text-sm text-[#4B5563] max-w-md mx-auto leading-relaxed mb-4">
                     {paymentMethod === 'mobile_money'
-                      ? `Une demande de paiement sécurisée de ${calculateTotal().toLocaleString()} ${country === 'CD' ? 'USD' : (country === 'CM' ? 'XAF' : 'XOF')} (Libellé: KaziBox) a été initiée via Moteur au ${phoneNumber}.`
-                      : `Traitement sécurisé de votre carte bancaire ${cardNumber.slice(-4)} via l'infrastructure Moteur...`}
+                      ? `Une demande de paiement sÃ©curisÃ©e de ${calculateTotal().toLocaleString()} ${country === 'CD' ? 'USD' : (country === 'CM' ? 'XAF' : 'XOF')} (LibellÃ©: KaziBox) a Ã©tÃ© initiÃ©e via Moteur au ${phoneNumber}.`
+                      : `Traitement sÃ©curisÃ© de votre carte bancaire ${cardNumber.slice(-4)} via l'infrastructure Moteur...`}
                   </p>
                   <p className="text-xs text-[#6B7280] max-w-md mx-auto leading-relaxed mb-6">
-                    En attente de la confirmation cryptographique du paiement. Vos modules seront débloqués dès validation.
+                    En attente de la confirmation cryptographique du paiement. Vos modules seront dÃ©bloquÃ©s dÃ¨s validation.
                   </p>
-                  <div className="w-12 h-12 border-4 border-[var(--kazibox-primary,#6D28D9)] border-t-transparent rounded-full animate-spin mx-auto mb-6" />
+                  <div className="w-12 h-12 border-4 border-[var(--kazibox-primary,#075065)] border-t-transparent rounded-full animate-spin mx-auto mb-6" />
                   <div>
                     <Button
                       variant="outline"
@@ -830,10 +830,10 @@ function BillingPageContent() {
           {checkoutStage === 'success' && (
             <Card padding="lg" className="text-center py-16 max-w-xl mx-auto border-2 border-emerald-500">
               <div className="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mx-auto mb-6">
-                ✓
+                âœ“
               </div>
               <Badge variant="green" size="md" className="mb-2">
-                Facture {successInvoiceId} &bull; Validée
+                Facture {successInvoiceId} &bull; ValidÃ©e
               </Badge>
               <h3 className="text-2xl font-black text-[#1F2937] mb-2">
                 {t('billing.success_title')}
@@ -844,7 +844,7 @@ function BillingPageContent() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link href="/modules/my-modules">
                   <Button variant="primary" size="lg">
-                    🚀 {t('nav.my_modules')} &rarr;
+                    ðŸš€ {t('nav.my_modules')} &rarr;
                   </Button>
                 </Link>
                 <Button
@@ -871,7 +871,7 @@ function BillingPageContent() {
                     onClick={() => setBillingCycle('monthly')}
                     className={`px-5 py-2.5 rounded-xl font-black text-xs transition-all min-h-[42px] ${
                       billingCycle === 'monthly'
-                        ? 'bg-[var(--kazibox-primary,#6D28D9)] text-white shadow-sm'
+                        ? 'bg-[var(--kazibox-primary,#075065)] text-white shadow-sm'
                         : 'text-[#6B7280] hover:text-[#1F2937]'
                     }`}
                   >
@@ -881,12 +881,12 @@ function BillingPageContent() {
                     onClick={() => setBillingCycle('yearly')}
                     className={`px-5 py-2.5 rounded-xl font-black text-xs transition-all min-h-[42px] flex items-center gap-2 ${
                       billingCycle === 'yearly'
-                        ? 'bg-[var(--kazibox-primary,#6D28D9)] text-white shadow-sm'
+                        ? 'bg-[var(--kazibox-primary,#075065)] text-white shadow-sm'
                         : 'text-[#6B7280] hover:text-[#1F2937]'
                     }`}
                   >
                     <span>{t('billing.yearly')}</span>
-                    <span className="text-[10px] bg-[#FACC15] text-[#1F2937] font-extrabold px-1.5 py-0.5 rounded-full">
+                    <span className="text-[10px] bg-[#b7e94b] text-[#1F2937] font-extrabold px-1.5 py-0.5 rounded-full">
                       -20% ({t('billing.two_months_free')})
                     </span>
                   </button>
@@ -915,7 +915,7 @@ function BillingPageContent() {
                       onClick={() => setSelectedPlanId(p.id)}
                       className={`cursor-pointer rounded-2xl p-5 border-2 transition-all flex flex-col justify-between ${
                         isSelected
-                          ? 'border-[var(--kazibox-primary,#6D28D9)] bg-white shadow-lg ring-2 ring-[var(--kazibox-primary-soft,#F3E8FF)]'
+                          ? 'border-[var(--kazibox-primary,#075065)] bg-white shadow-lg ring-2 ring-[var(--kazibox-primary-soft,#e6f4f5)]'
                           : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
                       }`}
                     >
@@ -953,7 +953,7 @@ function BillingPageContent() {
                             const featStr = localize(feat, language);
                             return (
                               <div key={idx} className="flex items-center gap-1.5">
-                                <span className="text-[var(--kazibox-primary,#6D28D9)] font-bold">✓</span>
+                                <span className="text-[var(--kazibox-primary,#075065)] font-bold">âœ“</span>
                                 <span className="truncate">{featStr}</span>
                               </div>
                             );
@@ -967,7 +967,7 @@ function BillingPageContent() {
                           size="sm"
                           className="w-full text-xs font-bold"
                         >
-                          {isSelected ? '✓ Sélectionné' : 'Choisir cette formule'}
+                          {isSelected ? 'âœ“ SÃ©lectionnÃ©' : 'Choisir cette formule'}
                         </Button>
                       </div>
                     </div>
@@ -983,21 +983,21 @@ function BillingPageContent() {
                       {selectedPlanId === 'all_access'
                         ? 'Tous les modules du catalogue inclus'
                         : selectedPlanId === 'single'
-                        ? 'Sélectionnez votre module unique'
+                        ? 'SÃ©lectionnez votre module unique'
                         : selectedPlanId === 'bundle'
-                        ? 'Sélectionnez jusqu’à 3 modules'
-                        : 'Choisissez vos modules à la carte (Total en direct)'}
+                        ? 'SÃ©lectionnez jusquâ€™Ã  3 modules'
+                        : 'Choisissez vos modules Ã  la carte (Total en direct)'}
                     </h3>
                     <p className="text-xs text-[#6B7280]">
                       {selectedPlanId === 'custom'
-                        ? `Tarif dégressif de ${unitRateMonthly.toLocaleString()} XOF/mois par module actif.`
-                        : 'Vos modules s’intègrent automatiquement dans votre espace dès la validation.'}
+                        ? `Tarif dÃ©gressif de ${unitRateMonthly.toLocaleString()} XOF/mois par module actif.`
+                        : 'Vos modules sâ€™intÃ¨grent automatiquement dans votre espace dÃ¨s la validation.'}
                     </p>
                   </div>
 
                   <div className="text-right">
-                    <span className="text-xs text-[#6B7280] block">Total sélectionné</span>
-                    <span className="text-2xl font-black text-[var(--kazibox-primary,#6D28D9)]">
+                    <span className="text-xs text-[#6B7280] block">Total sÃ©lectionnÃ©</span>
+                    <span className="text-2xl font-black text-[var(--kazibox-primary,#075065)]">
                       {calculateTotal().toLocaleString()} XOF
                     </span>
                   </div>
@@ -1016,9 +1016,9 @@ function BillingPageContent() {
                         onClick={() => !disabled && handleModuleToggle(m.id)}
                         className={`p-3.5 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 ${
                           disabled
-                            ? 'bg-purple-50/50 border-purple-200 cursor-default'
+                            ? 'bg-[#e8f5e6] border-[#075065]/20 cursor-default'
                             : isChecked
-                            ? 'border-[var(--kazibox-primary,#6D28D9)] bg-[#FDF8F0] shadow-sm cursor-pointer'
+                            ? 'border-[var(--kazibox-primary,#075065)] bg-[#FDF8F0] shadow-sm cursor-pointer'
                             : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] cursor-pointer'
                         }`}
                       >
@@ -1039,7 +1039,7 @@ function BillingPageContent() {
                           checked={isChecked}
                           disabled={disabled}
                           readOnly
-                          className="w-4 h-4 rounded text-[var(--kazibox-primary,#6D28D9)] focus:ring-[var(--kazibox-primary,#6D28D9)]"
+                          className="w-4 h-4 rounded text-[var(--kazibox-primary,#075065)] focus:ring-[var(--kazibox-primary,#075065)]"
                         />
                       </div>
                     );
@@ -1092,8 +1092,8 @@ function BillingPageContent() {
                     )}
 
                     <div className="pt-3 flex justify-between text-base font-black text-[#1F2937]">
-                      <span>Total à payer</span>
-                      <span className="text-[var(--kazibox-primary,#6D28D9)]">
+                      <span>Total Ã  payer</span>
+                      <span className="text-[var(--kazibox-primary,#075065)]">
                         {calculateTotal().toLocaleString()} XOF
                       </span>
                     </div>
@@ -1118,8 +1118,8 @@ function BillingPageContent() {
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {[
-                        { code: 'CI', name: 'Côte d’Ivoire', cur: 'XOF' },
-                        { code: 'SN', name: 'Sénégal', cur: 'XOF' },
+                        { code: 'CI', name: 'CÃ´te dâ€™Ivoire', cur: 'XOF' },
+                        { code: 'SN', name: 'SÃ©nÃ©gal', cur: 'XOF' },
                         { code: 'CM', name: 'Cameroun', cur: 'XAF' },
                         { code: 'CD', name: 'RDC Congo', cur: 'USD' },
                       ].map((c) => (
@@ -1129,7 +1129,7 @@ function BillingPageContent() {
                           onClick={() => setCountry(c.code as any)}
                           className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center ${
                             country === c.code
-                              ? 'bg-[var(--kazibox-primary,#6D28D9)] text-white border-[var(--kazibox-primary,#6D28D9)] shadow-sm'
+                              ? 'bg-[var(--kazibox-primary,#075065)] text-white border-[var(--kazibox-primary,#075065)] shadow-sm'
                               : 'bg-white text-[#4B5563] border-[#E5E7EB] hover:bg-gray-50'
                           }`}
                         >
@@ -1158,11 +1158,11 @@ function BillingPageContent() {
                       onClick={() => setPaymentMethod('mobile_money')}
                       className={`p-3 rounded-2xl border-2 text-xs font-bold transition-all flex items-center justify-center gap-2 min-h-[44px] ${
                         paymentMethod === 'mobile_money'
-                          ? 'border-[var(--kazibox-primary,#6D28D9)] bg-[#FDF8F0] text-[var(--kazibox-primary,#6D28D9)]'
+                          ? 'border-[var(--kazibox-primary,#075065)] bg-[#FDF8F0] text-[var(--kazibox-primary,#075065)]'
                           : 'border-[#E5E7EB] text-[#6B7280]'
                       }`}
                     >
-                      <span>📱</span>
+                      <span>ðŸ“±</span>
                       <span>Mobile Money</span>
                     </button>
 
@@ -1171,11 +1171,11 @@ function BillingPageContent() {
                       onClick={() => setPaymentMethod('card')}
                       className={`p-3 rounded-2xl border-2 text-xs font-bold transition-all flex items-center justify-center gap-2 min-h-[44px] ${
                         paymentMethod === 'card'
-                          ? 'border-[var(--kazibox-primary,#6D28D9)] bg-[#FDF8F0] text-[var(--kazibox-primary,#6D28D9)]'
+                          ? 'border-[var(--kazibox-primary,#075065)] bg-[#FDF8F0] text-[var(--kazibox-primary,#075065)]'
                           : 'border-[#E5E7EB] text-[#6B7280]'
                       }`}
                     >
-                      <span>💳</span>
+                      <span>ðŸ’³</span>
                       <span>Carte Bancaire</span>
                     </button>
                   </div>
@@ -1185,7 +1185,7 @@ function BillingPageContent() {
                     <div className="space-y-4">
                       <div>
                         <label className="text-xs font-bold text-[#374151] mb-1.5 block">
-                          Opérateur Mobile Money :
+                          OpÃ©rateur Mobile Money :
                         </label>
                         <div className="grid grid-cols-4 gap-2">
                           {['Wave', 'Orange', 'MTN', 'Moov'].map((op) => (
@@ -1195,7 +1195,7 @@ function BillingPageContent() {
                               onClick={() => setOperator(op)}
                               className={`py-2 px-1 rounded-xl text-xs font-black border transition-all ${
                                 operator === op
-                                  ? 'bg-[var(--kazibox-primary,#6D28D9)] text-white border-[var(--kazibox-primary,#6D28D9)] shadow-sm'
+                                  ? 'bg-[var(--kazibox-primary,#075065)] text-white border-[var(--kazibox-primary,#075065)] shadow-sm'
                                   : 'bg-white text-[#4B5563] border-[#E5E7EB] hover:bg-gray-50'
                               }`}
                             >
@@ -1206,11 +1206,11 @@ function BillingPageContent() {
                       </div>
 
                       <Input
-                        label="Numéro de téléphone Mobile Money"
+                        label="NumÃ©ro de tÃ©lÃ©phone Mobile Money"
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value)}
                         placeholder="+225 07 00 00 00"
-                        helperText="Validation sécurisée via l'infrastructure Moteur."
+                        helperText="Validation sÃ©curisÃ©e via l'infrastructure Moteur."
                       />
                     </div>
                   ) : (
@@ -1223,7 +1223,7 @@ function BillingPageContent() {
                         placeholder="Mamadou Diallo"
                       />
                       <Input
-                        label="Numéro de carte Visa / Mastercard"
+                        label="NumÃ©ro de carte Visa / Mastercard"
                         value={cardNumber}
                         onChange={(e) => setCardNumber(e.target.value)}
                         placeholder="4242 4242 4242 4242"
@@ -1252,7 +1252,7 @@ function BillingPageContent() {
                       value={referralCode}
                       onChange={(e) => setReferralCode(e.target.value)}
                       placeholder={t('billing.referral_code_placeholder')}
-                      helperText="Attribution transmise à Moteur pour la gestion des commissions partenaires."
+                      helperText="Attribution transmise Ã  Moteur pour la gestion des commissions partenaires."
                     />
                   </div>
 
@@ -1261,7 +1261,7 @@ function BillingPageContent() {
                     {!moteurReady && (
                       <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 mb-4 leading-relaxed">
                         <div className="font-bold flex items-center gap-1.5 mb-1">
-                          <span>⚠️</span>
+                          <span>âš ï¸</span>
                           <span>{t('billing.moteur_infrastructure_label')}</span>
                         </div>
                         <p>{t('billing.moteur_pending_notice')}</p>
@@ -1281,11 +1281,11 @@ function BillingPageContent() {
                           <span>Initialisation du paiement...</span>
                         </div>
                       ) : (
-                        `Payer ${calculateTotal().toLocaleString()} ${country === 'CD' ? 'USD' : (country === 'CM' ? 'XAF' : 'XOF')} via Moteur →`
+                        `Payer ${calculateTotal().toLocaleString()} ${country === 'CD' ? 'USD' : (country === 'CM' ? 'XAF' : 'XOF')} via Moteur â†’`
                       )}
                     </Button>
                     <p className="text-[11px] text-[#9CA3AF] text-center mt-2">
-                      Infrastructure centralisée Moteur &bull; Activation sur confirmation réelle
+                      Infrastructure centralisÃ©e Moteur &bull; Activation sur confirmation rÃ©elle
                     </p>
                   </div>
                 </Card>
@@ -1303,7 +1303,7 @@ export default function BillingPage() {
     <Suspense
       fallback={
         <div className="p-12 flex flex-col items-center justify-center">
-          <div className="w-10 h-10 border-4 border-[#6D28D9] border-t-transparent rounded-full animate-spin mb-4" />
+          <div className="w-10 h-10 border-4 border-[#075065] border-t-transparent rounded-full animate-spin mb-4" />
           <p className="text-sm font-medium text-[#6B7280]">Chargement de la facturation...</p>
         </div>
       }

@@ -20,9 +20,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
   return (
     <div
-      className={`flex flex-col items-center justify-center text-center p-8 sm:p-12 bg-white rounded-2xl border-2 border-dashed border-[#E5E7EB] ${className}`}
+      className={`flex flex-col items-center justify-center text-center p-8 sm:p-12 bg-white rounded-[28px] border border-[rgba(38,38,38,0.08)] shadow-[0_6px_24px_0_rgba(8,46,38,0.06)] ${className}`}
     >
-      <div className="w-16 h-16 rounded-2xl bg-[var(--kazibox-primary-soft,#F3E8FF)] text-[var(--kazibox-primary,#6D28D9)] flex items-center justify-center mb-4">
+      <div className="w-16 h-16 rounded-[18px] bg-[#e8f5e6] text-[#075065] flex items-center justify-center mb-4">
         {icon || (
           <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -34,8 +34,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           </svg>
         )}
       </div>
-      <h3 className="text-xl font-bold text-[#1F2937] mb-2">{title}</h3>
-      <p className="text-base text-[#6B7280] max-w-md mb-6">{description}</p>
+      <h3 className="text-[20px] leading-[23px] font-extrabold text-[#262626] mb-2">{title}</h3>
+      <p className="text-[15px] leading-[22px] text-[#6b6b6b] max-w-md mb-6">{description}</p>
       {actionLabel && onAction && (
         <Button variant="primary" size="md" onClick={onAction}>
           {actionLabel}

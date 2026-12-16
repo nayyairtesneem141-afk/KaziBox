@@ -53,24 +53,24 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal Dialog */}
       <div
-        className={`relative w-full ${maxWidthMap[maxWidth]} bg-white rounded-2xl shadow-2xl border border-[#E5E7EB] p-6 z-10 animate-in fade-in zoom-in-95 duration-200`}
+        className={`relative w-full ${maxWidthMap[maxWidth]} bg-white rounded-[28px] shadow-[0_8px_24px_0_rgba(38,38,38,0.16)] border border-[rgba(38,38,38,0.08)] p-6 z-10 animate-in fade-in zoom-in-95 duration-200`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
       >
-        <div className="flex items-start justify-between pb-4 border-b border-[#E5E7EB]">
+        <div className="flex items-start justify-between pb-4 border-b border-[rgba(38,38,38,0.08)]">
           <div>
-            <h2 id="modal-title" className="text-xl font-bold text-[#1F2937]">
+            <h2 id="modal-title" className="text-[20px] leading-[23px] font-extrabold text-[#262626]">
               {title}
             </h2>
             {description && (
-              <p className="text-sm text-[#6B7280] mt-1">{description}</p>
+              <p className="text-sm text-[#6b6b6b] mt-1">{description}</p>
             )}
           </div>
           <button
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-2 -mr-2 text-[#6B7280] hover:text-[#1F2937] hover:bg-[#F3F4F6] rounded-xl transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="w-[44px] h-[44px] -mr-1 text-[#262626] bg-[#f5f5f3] hover:bg-[#ededea] rounded-full transition-colors flex items-center justify-center shrink-0"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />

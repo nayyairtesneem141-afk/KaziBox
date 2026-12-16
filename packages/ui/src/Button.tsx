@@ -1,8 +1,18 @@
 import React from 'react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
+  variant?:
+    | 'primary'
+    | 'secondary'
+    | 'outline'
+    | 'tertiary'
+    | 'ghost'
+    | 'danger'
+    | 'listen'
+    | 'round-white'
+    | 'round-stone'
+    | 'link';
+  size?: 'sm' | 'md' | 'lg' | 'compact' | 'full';
   fullWidth?: boolean;
   isLoading?: boolean;
   leftIcon?: React.ReactNode;
@@ -21,26 +31,40 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseClasses =
-    'inline-flex items-center justify-center font-bold rounded-xl transition-all duration-200 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 select-none min-h-[44px] cursor-pointer';
+  const isRound = variant === 'round-white' || variant === 'round-stone';
 
-  const sizeClasses = {
-    sm: 'text-xs px-3.5 py-2 min-h-[44px] gap-1.5',
-    md: 'text-sm px-5 py-2.5 min-h-[46px] gap-2 font-bold',
-    lg: 'text-base px-6 py-3.5 min-h-[52px] gap-2.5 font-extrabold',
+  const baseClasses =
+    'inline-flex items-center justify-center font-extrabold rounded-full transition-all duration-200 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#075065] focus:ring-offset-2 disabled:cursor-not-allowed disabled:active:scale-100 select-none cursor-pointer';
+
+  const sizeClasses: Record<NonNullable<ButtonProps['size']>, string> = {
+    sm: isRound ? 'w-[44px] h-[44px] p-0' : 'text-[14px] leading-[20px] px-4 py-2 min-h-[40px] gap-1.5',
+    md: isRound ? 'w-[44px] h-[44px] p-0' : 'text-[17px] leading-[22px] px-5 py-2.5 min-h-[44px] gap-2',
+    compact: isRound ? 'w-[44px] h-[44px] p-0' : 'text-[17px] leading-[22px] px-5 py-2.5 min-h-[44px] gap-2',
+    lg: isRound ? 'w-[44px] h-[44px] p-0' : 'text-[17px] leading-[22px] px-6 py-3.5 min-h-[56px] gap-2.5',
+    full: isRound ? 'w-[44px] h-[44px] p-0' : 'w-full text-[17px] leading-[22px] px-6 py-3.5 min-h-[56px] gap-2',
   };
 
-  const variantClasses = {
+  const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
     primary:
-      'bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white hover:from-[#5B21B6] hover:to-[#6D28D9] focus:ring-[#6D28D9] shadow-[0_4px_14px_0_rgba(109,40,217,0.28)] hover:shadow-[0_6px_20px_rgba(109,40,217,0.38)]',
+      'bg-[#b7e94b] text-[#075065] hover:bg-[#a5da36] disabled:bg-[#ededea] disabled:text-[#6b6b6b] shadow-sm',
     secondary:
-      'bg-gradient-to-r from-[#FACC15] to-[#FBBF24] text-[#1F2937] hover:from-[#EAB308] hover:to-[#F59E0B] focus:ring-[#FACC15] font-black shadow-[0_4px_14px_0_rgba(250,204,21,0.32)] hover:shadow-[0_6px_18px_rgba(250,204,21,0.4)]',
+      'bg-[#faf8f7] text-[#075065] hover:bg-[#f0f0ed] disabled:bg-[#ededea] disabled:text-[#6b6b6b]',
     outline:
-      'border-2 border-[#E5E7EB] bg-white text-[#1F2937] hover:bg-[#F9FAFB] hover:border-[#CBD5E1] focus:ring-[#6D28D9] shadow-sm',
+      'border-[1.5px] border-[#075065] bg-white text-[#075065] hover:bg-[#e6f4f5] disabled:border-[#ededea] disabled:text-[#6b6b6b]',
+    tertiary:
+      'border-[1.5px] border-[#075065] bg-white text-[#075065] hover:bg-[#e6f4f5] disabled:border-[#ededea] disabled:text-[#6b6b6b]',
     ghost:
-      'text-[#1F2937] hover:bg-[#F3E8FF] hover:text-[#6D28D9] focus:ring-[#6D28D9]',
+      'text-[#075065] hover:bg-[#f0f5ef] disabled:text-[#6b6b6b]',
     danger:
-      'bg-gradient-to-r from-red-600 to-rose-600 text-white hover:from-red-700 hover:to-rose-700 focus:ring-red-500 shadow-[0_4px_14px_0_rgba(225,29,72,0.3)]',
+      'bg-[#b42318] text-white hover:bg-[#911c13] focus:ring-[#b42318] disabled:bg-[#ededea] disabled:text-[#6b6b6b]',
+    listen:
+      'bg-[#075065] text-white hover:bg-[#053e4f] shadow-[0_8px_24px_0_rgba(8,46,38,0.16)] px-[18px] pr-[22px] min-h-[52px]',
+    'round-white':
+      'bg-white text-[#262626] hover:bg-[#f5f5f3] border border-[rgba(38,38,38,0.08)] shadow-sm',
+    'round-stone':
+      'bg-[#f5f5f3] text-[#262626] hover:bg-[#ededea]',
+    link:
+      'bg-transparent text-[#075065] font-bold px-0 py-[11px] min-h-[44px] hover:underline rounded-none',
   };
 
   const widthClass = fullWidth ? 'w-full' : '';

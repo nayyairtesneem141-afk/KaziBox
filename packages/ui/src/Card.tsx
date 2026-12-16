@@ -20,12 +20,12 @@ export const Card: React.FC<CardProps> = ({
   };
 
   const hoverClass = hoverEffect
-    ? 'transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_32px_-8px_rgba(109,40,217,0.12),0_4px_12px_-2px_rgba(0,0,0,0.04)] hover:border-[#DDD6FE]'
+    ? 'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_0_rgba(8,46,38,0.16)]'
     : '';
 
   return (
     <div
-      className={`bg-white rounded-3xl border border-[#E5E7EB] shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04),0_1px_4px_-1px_rgba(0,0,0,0.02)] ${paddingMap[padding]} ${hoverClass} ${className}`}
+      className={`bg-white rounded-[28px] border border-[rgba(38,38,38,0.08)] shadow-[0_6px_24px_0_rgba(8,46,38,0.06)] ${paddingMap[padding]} ${hoverClass} ${className}`}
       {...props}
     >
       {children}
@@ -38,7 +38,7 @@ export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   className = '',
   ...props
 }) => (
-  <div className={`border-b border-[#E5E7EB] pb-4 mb-5 ${className}`} {...props}>
+  <div className={`border-b border-[rgba(38,38,38,0.08)] pb-4 mb-5 ${className}`} {...props}>
     {children}
   </div>
 );
@@ -48,7 +48,7 @@ export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
   className = '',
   ...props
 }) => (
-  <h3 className={`text-xl font-black text-[#1F2937] tracking-tight ${className}`} {...props}>
+  <h3 className={`text-[20px] leading-[23px] font-extrabold text-[#262626] tracking-tight ${className}`} {...props}>
     {children}
   </h3>
 );

@@ -6,3 +6,8 @@ export * from './Select';
 export * from './Modal';
 export * from './Avatar';
 export * from './EmptyState';
+export * from './Chip';
+export * from './SearchBar';
+export * from './OtpInput';
+export * from './Rows';
+export * from './BottomSheet';

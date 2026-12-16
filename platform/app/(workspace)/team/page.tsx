@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { Card, Button, Badge, Modal, Input, Select, Avatar } from '@kazibox/ui';
@@ -58,9 +58,9 @@ export default function TeamPage() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
         </div>
-        <h2 className="text-xl font-bold text-[#1F2937] mb-2">Accès restreint</h2>
+        <h2 className="text-xl font-bold text-[#1F2937] mb-2">AccÃ¨s restreint</h2>
         <p className="text-sm text-[#6B7280]">
-          Seuls les propriétaires de l'entreprise peuvent accéder à la gestion de l'équipe.
+          Seuls les propriÃ©taires de l'entreprise peuvent accÃ©der Ã  la gestion de l'Ã©quipe.
         </p>
       </div>
     );
@@ -297,7 +297,7 @@ export default function TeamPage() {
             required
             value={inviteName}
             onChange={(e) => setInviteName(e.target.value)}
-            placeholder="Ex: Ousmane Koné"
+            placeholder="Ex: Ousmane KonÃ©"
           />
 
           <Input

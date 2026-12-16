@@ -125,7 +125,7 @@ export default function ConsolidatedDashboardPage() {
     }));
 
     if (items.length === 1) {
-      return [{ label: 'Début', rev: 0, exp: 0 }, ...items];
+      return [{ label: 'DÃ©but', rev: 0, exp: 0 }, ...items];
     }
     return items;
   }, [timeline, language]);
@@ -187,16 +187,16 @@ export default function ConsolidatedDashboardPage() {
     return (
       <div className="max-w-2xl mx-auto py-12 space-y-6">
         <div className="bg-white rounded-3xl p-8 border border-[#E5E7EB] shadow-xl text-center relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#6D28D9] to-[#FACC15]" />
-          <div className="w-16 h-16 rounded-2xl bg-[#F3E8FF] text-[#6D28D9] flex items-center justify-center text-3xl mx-auto mb-4 font-black shadow-inner">
-            👷
+          <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#075065] to-[#b7e94b]" />
+          <div className="w-16 h-16 rounded-2xl bg-[#e6f4f5] text-[#075065] flex items-center justify-center text-3xl mx-auto mb-4 font-black shadow-inner">
+            ðŸ‘·
           </div>
           <h2 className="text-2xl font-black text-[#1F2937] mb-2">
-            {t('dashboard.worker_portal_title') || 'Portail Opérationnel Agent'}
+            {t('dashboard.worker_portal_title') || 'Portail OpÃ©rationnel Agent'}
           </h2>
           <p className="text-sm text-[#6B7280] mb-6 max-w-md mx-auto leading-relaxed">
             {t('dashboard.worker_portal_desc') ||
-              'En tant qu’agent d’exploitation, votre accès est concentré sur votre module métier de terrain.'}
+              'En tant quâ€™agent dâ€™exploitation, votre accÃ¨s est concentrÃ© sur votre module mÃ©tier de terrain.'}
           </p>
 
           {primaryModule ? (
@@ -210,19 +210,19 @@ export default function ConsolidatedDashboardPage() {
                     {localize(primaryModule.name, language)}
                   </h3>
                   <span className="text-xs text-[#6B7280]">
-                    v{primaryModule.version} &bull; Prêt pour vos opérations quotidiennes
+                    v{primaryModule.version} &bull; PrÃªt pour vos opÃ©rations quotidiennes
                   </span>
                 </div>
               </div>
               <Link href={`/modules/${primaryModule.slug}`}>
                 <Button variant="primary" size="lg" className="w-full sm:w-auto font-black shadow-md">
-                  🚀 {t('catalogue.open_module')}
+                  ðŸš€ {t('catalogue.open_module')}
                 </Button>
               </Link>
             </div>
           ) : (
             <div className="text-sm text-[#9CA3AF] py-6 bg-slate-50 rounded-2xl border border-dashed border-gray-200">
-              Aucun module métier opérationnel assigné pour le moment.
+              Aucun module mÃ©tier opÃ©rationnel assignÃ© pour le moment.
             </div>
           )}
         </div>
@@ -238,12 +238,69 @@ export default function ConsolidatedDashboardPage() {
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-12 animate-in fade-in duration-300">
+      {/* Hadjir Greeting + Resume Last App & Quick Shortcuts */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <Card padding="md" className="lg:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white">
+          <div className="space-y-1">
+            <p className="text-xs font-bold text-[#6b6b6b] capitalize">
+              {new Date().toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
+            </p>
+            <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#262626]">
+              {language === 'fr' ? `Bonjour ${user?.name?.split(' ')[0] || ''} !` : `Hello ${user?.name?.split(' ')[0] || ''}!`}
+            </h2>
+            <p className="text-sm text-[#6b6b6b]">
+              {activeModules.length > 0
+                ? language === 'fr'
+                  ? `Continuer dans ${localize(activeModules[0].name, language)}`
+                  : `Continue in ${localize(activeModules[0].name, language)}`
+                : language === 'fr'
+                ? 'Activez votre première application depuis le catalogue.'
+                : 'Activate your first application from the catalogue.'}
+            </p>
+          </div>
+          {activeModules.length > 0 ? (
+            <Link href={activeModules[0].entryUrl || `/modules/${activeModules[0].slug || activeModules[0].id}`}>
+              <Button variant="primary" size="md">
+                {language === 'fr' ? 'Reprendre mon activité' : 'Resume activity'}
+              </Button>
+            </Link>
+          ) : (
+            <Link href="/modules/catalogue">
+              <Button variant="primary" size="md">
+                {language === 'fr' ? 'Trouver une application' : 'Find an app'}
+              </Button>
+            </Link>
+          )}
+        </Card>
+
+        <Card padding="md" className="flex flex-col justify-between gap-3 bg-white">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-extrabold text-[#262626]">
+              {language === 'fr' ? 'Mon abonnement Flex' : 'My Flex Plan'}
+            </span>
+            <Badge variant="included" size="sm">
+              {activeModules.length} {language === 'fr' ? 'actives' : 'active'}
+            </Badge>
+          </div>
+          <Link href="/billing">
+            <Button variant="secondary" size="sm" fullWidth>
+              {language === 'fr' ? 'Gérer mon abonnement' : 'Manage subscription'}
+            </Button>
+          </Link>
+        </Card>
+      </div>
+
       {/* Top Header Row with Date Range Selector & Platform Admin Shortcuts */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-2xl sm:text-3xl font-black text-[#1F2937] tracking-tight">
-              {t('dashboard.title') || 'Tableau de Bord Consolidé'}
+              {t('dashboard.title') || 'Tableau de Bord ConsolidÃ©'}
             </h1>
             <Badge variant="purple" size="sm">
               {activeModules.length} {t('my_modules.active_count')}
@@ -255,7 +312,7 @@ export default function ConsolidatedDashboardPage() {
             )}
           </div>
           <p className="text-xs sm:text-sm text-[#6B7280]">
-            {workspace?.name} &bull; {t('dashboard.consolidated_subtitle') || 'Vue globale consolidée de toutes vos activités'}
+            {workspace?.name} &bull; {t('dashboard.consolidated_subtitle') || 'Vue globale consolidÃ©e de toutes vos activitÃ©s'}
           </p>
         </div>
 
@@ -267,7 +324,7 @@ export default function ConsolidatedDashboardPage() {
                 { id: 'today', label: t('dashboard.range_today') || "Aujourd'hui" },
                 { id: '7d', label: t('dashboard.range_7d') || '7 jours' },
                 { id: '30d', label: t('dashboard.range_30d') || '30 jours' },
-                { id: 'custom', label: t('dashboard.range_custom') || 'Personnalisé' },
+                { id: 'custom', label: t('dashboard.range_custom') || 'PersonnalisÃ©' },
                 { id: 'all', label: t('dashboard.range_all') || 'Tout' },
               ] as const
             ).map((item) => (
@@ -283,7 +340,7 @@ export default function ConsolidatedDashboardPage() {
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all min-h-[36px] ${
                   dateRange === item.id
-                    ? 'bg-[#6D28D9] text-white shadow-sm'
+                    ? 'bg-[#075065] text-white shadow-sm'
                     : 'text-[#6B7280] hover:text-[#1F2937] hover:bg-white/70'
                 }`}
               >
@@ -296,12 +353,12 @@ export default function ConsolidatedDashboardPage() {
             <div className="flex items-center gap-1.5">
               <Link href="/admin/webhooks">
                 <Button variant="outline" size="sm" className="h-9 min-h-0 text-xs">
-                  ⚡ Webhooks
+                  âš¡ Webhooks
                 </Button>
               </Link>
               <Link href="/admin/registry">
                 <Button variant="outline" size="sm" className="h-9 min-h-0 text-xs">
-                  ⚙️ Registry
+                  âš™ï¸ Registry
                 </Button>
               </Link>
             </div>
@@ -311,9 +368,9 @@ export default function ConsolidatedDashboardPage() {
 
       {/* Custom Date Range Picker Bar (Shown when 'custom' is active) */}
       {(dateRange === 'custom' || showCustomPicker) && (
-        <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 flex flex-wrap items-center gap-4 text-xs animate-in slide-in-from-top-2">
-          <span className="font-bold text-[#6D28D9] flex items-center gap-1.5">
-            📅 {t('dashboard.range_custom') || 'Période personnalisée'} :
+        <div className="p-4 rounded-2xl bg-[#e8f5e6] border border-[#075065]/20 flex flex-wrap items-center gap-4 text-xs animate-in slide-in-from-top-2">
+          <span className="font-bold text-[#075065] flex items-center gap-1.5">
+            ðŸ“… {t('dashboard.range_custom') || 'PÃ©riode personnalisÃ©e'} :
           </span>
           <div className="flex items-center gap-2">
             <label className="text-[#4B5563] font-semibold">{t('dashboard.start_date') || 'Du'} :</label>
@@ -334,17 +391,17 @@ export default function ConsolidatedDashboardPage() {
             />
           </div>
           <span className="text-[#9CA3AF] text-[11px] ml-auto">
-            Filtrage instantané des flux partagés
+            Filtrage instantanÃ© des flux partagÃ©s
           </span>
         </div>
       )}
 
       {/* Empty State Banner when no module is active */}
       {activeModules.length === 0 && (
-        <div className="bg-gradient-to-r from-[#6D28D9] via-[#7C3AED] to-[#5B21B6] rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div className="bg-gradient-to-r from-[#075065] via-[#0b5340] to-[#053e4f] rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
           <div className="space-y-2 text-center md:text-left z-10">
-            <span className="inline-block bg-[#FACC15] text-[#1F2937] text-xs font-black uppercase px-3 py-1 rounded-lg shadow-sm">
-              Écosystème {platformConfig.platformName}
+            <span className="inline-block bg-[#b7e94b] text-[#1F2937] text-xs font-black uppercase px-3 py-1 rounded-lg shadow-sm">
+              Ã‰cosystÃ¨me {platformConfig.platformName}
             </span>
             <h2 className="text-2xl sm:text-3xl font-black">
               {t('dashboard.activate_cta_title')}
@@ -355,7 +412,7 @@ export default function ConsolidatedDashboardPage() {
           </div>
 
           <Link href="/modules/catalogue" className="shrink-0 w-full md:w-auto z-10">
-            <button className="w-full md:w-auto min-h-[48px] px-6 py-3 rounded-2xl bg-[#FACC15] hover:bg-[#EAB308] text-[#1F2937] font-black text-sm shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 hover:scale-[1.02]">
+            <button className="w-full md:w-auto min-h-[48px] px-6 py-3 rounded-2xl bg-[#b7e94b] hover:bg-[#a5da36] text-[#1F2937] font-black text-sm shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 hover:scale-[1.02]">
               <span>{t('dashboard.browse_catalogue')} &rarr;</span>
             </button>
           </Link>
@@ -372,15 +429,15 @@ export default function ConsolidatedDashboardPage() {
               {t('dashboard.empty_widget_revenue')}
             </span>
             <span className="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base font-black shadow-inner">
-              📈
+              ðŸ“ˆ
             </span>
           </div>
           <div className="text-2xl sm:text-3xl font-black text-[#1F2937]">
             {totalRevenue.toLocaleString()} <span className="text-sm font-bold text-[#6B7280]">{currency}</span>
           </div>
           <div className="text-[11px] text-[#059669] font-bold mt-2 flex items-center gap-1.5">
-            <span className="px-1.5 py-0.5 rounded-md bg-emerald-50">▲ +14%</span>
-            <span className="text-[#9CA3AF] font-normal">&bull; Grand Livre consolidé</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-emerald-50">â–² +14%</span>
+            <span className="text-[#9CA3AF] font-normal">&bull; Grand Livre consolidÃ©</span>
           </div>
         </div>
 
@@ -392,26 +449,26 @@ export default function ConsolidatedDashboardPage() {
               {t('dashboard.empty_widget_expenses')}
             </span>
             <span className="w-9 h-9 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-base font-black shadow-inner">
-              📉
+              ðŸ“‰
             </span>
           </div>
           <div className="text-2xl sm:text-3xl font-black text-[#1F2937]">
             {totalExpenses.toLocaleString()} <span className="text-sm font-bold text-[#6B7280]">{currency}</span>
           </div>
           <div className="text-[11px] text-[#6B7280] mt-2">
-            Charges opérationnelles déclarées
+            Charges opÃ©rationnelles dÃ©clarÃ©es
           </div>
         </div>
 
         {/* Card 3: Net Margin / Profit */}
         <div className="bg-white rounded-3xl p-6 border border-[#E5E7EB] hover:shadow-xl transition-all duration-300 relative overflow-hidden group">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-[#6D28D9]" />
+          <div className="absolute top-0 left-0 right-0 h-1 bg-[#075065]" />
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">
               {t('dashboard.net_profit') || 'Marge Nette'}
             </span>
-            <span className="w-9 h-9 rounded-2xl bg-[#F3E8FF] text-[#6D28D9] flex items-center justify-center text-base font-black shadow-inner">
-              💰
+            <span className="w-9 h-9 rounded-2xl bg-[#e6f4f5] text-[#075065] flex items-center justify-center text-base font-black shadow-inner">
+              ðŸ’°
             </span>
           </div>
           <div className="text-2xl sm:text-3xl font-black text-[#059669]">
@@ -428,17 +485,17 @@ export default function ConsolidatedDashboardPage() {
           <div className="absolute top-0 left-0 right-0 h-1 bg-amber-400" />
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">
-              {t('dashboard.active_modules_card') || 'Modules Connectés'}
+              {t('dashboard.active_modules_card') || 'Modules ConnectÃ©s'}
             </span>
             <span className="w-9 h-9 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-base font-black shadow-inner">
-              📦
+              ðŸ“¦
             </span>
           </div>
           <div className="text-2xl sm:text-3xl font-black text-[#1F2937]">
             {activeModules.length}
           </div>
           <div className="text-[11px] text-[#6B7280] mt-2">
-            {activeModules.length > 0 ? 'Flux synchronisés via SDK' : 'Aucun module souscrit'}
+            {activeModules.length > 0 ? 'Flux synchronisÃ©s via SDK' : 'Aucun module souscrit'}
           </div>
         </div>
       </div>
@@ -448,20 +505,20 @@ export default function ConsolidatedDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
             <h3 className="text-base sm:text-lg font-black text-[#1F2937]">
-              {t('dashboard.chart_title') || 'Évolution Consolidée : Recettes vs Dépenses'}
+              {t('dashboard.chart_title') || 'Ã‰volution ConsolidÃ©e : Recettes vs DÃ©penses'}
             </h3>
             <p className="text-xs text-[#6B7280]">
-              {t('dashboard.chart_subtitle') || 'Courbes d’exploitation générées d’après les flux du Grand Livre partagé'}
+              {t('dashboard.chart_subtitle') || 'Courbes dâ€™exploitation gÃ©nÃ©rÃ©es dâ€™aprÃ¨s les flux du Grand Livre partagÃ©'}
             </p>
           </div>
           <div className="flex items-center gap-4 text-xs font-bold">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-[#6D28D9] shadow-sm" />
+              <span className="w-3 h-3 rounded-full bg-[#075065] shadow-sm" />
               <span className="text-[#374151]">Recettes (CA)</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-rose-500 shadow-sm" />
-              <span className="text-[#374151]">Dépenses</span>
+              <span className="text-[#374151]">DÃ©penses</span>
             </div>
           </div>
         </div>
@@ -471,8 +528,8 @@ export default function ConsolidatedDashboardPage() {
           <svg className="w-full h-48 overflow-visible" viewBox={`0 0 ${chartGeometry.width} ${chartGeometry.height}`}>
             <defs>
               <linearGradient id="purpleGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#6D28D9" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="#6D28D9" stopOpacity="0.0" />
+                <stop offset="0%" stopColor="#075065" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="#075065" stopOpacity="0.0" />
               </linearGradient>
               <linearGradient id="roseGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#EF4444" stopOpacity="0.3" />
@@ -494,7 +551,7 @@ export default function ConsolidatedDashboardPage() {
               <path
                 d={chartGeometry.revPath}
                 fill="none"
-                stroke="#6D28D9"
+                stroke="#075065"
                 strokeWidth="3.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -519,13 +576,13 @@ export default function ConsolidatedDashboardPage() {
             {/* Revenue Data Points */}
             {chartGeometry.revPoints.map((pt, idx) => (
               <g key={`rev-pt-${idx}`}>
-                <circle cx={pt.x} cy={pt.y} r="4.5" fill="#6D28D9" stroke="#fff" strokeWidth="2.5" />
+                <circle cx={pt.x} cy={pt.y} r="4.5" fill="#075065" stroke="#fff" strokeWidth="2.5" />
                 {pt.val > 0 && (
                   <text
                     x={pt.x}
                     y={Math.max(12, pt.y - 8)}
                     textAnchor="middle"
-                    fill="#6D28D9"
+                    fill="#075065"
                     fontSize="9"
                     fontWeight="bold"
                   >
@@ -559,11 +616,11 @@ export default function ConsolidatedDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-lg font-black text-[#1F2937]">
-              {t('dashboard.per_module_title') || 'Ventilation Métier par Module'}
+              {t('dashboard.per_module_title') || 'Ventilation MÃ©tier par Module'}
             </h3>
             <p className="text-xs text-[#6B7280]">
               {t('dashboard.per_module_desc') ||
-                'Données remontées exclusivement via le contrat public ModuleSummary et l’API Partagée'}
+                'DonnÃ©es remontÃ©es exclusivement via le contrat public ModuleSummary et lâ€™API PartagÃ©e'}
             </p>
           </div>
           <Link href="/modules/catalogue">
@@ -575,7 +632,7 @@ export default function ConsolidatedDashboardPage() {
 
         {activeModules.length === 0 ? (
           <div className="p-8 text-center bg-gray-50 rounded-3xl border border-dashed border-gray-300 text-xs text-[#6B7280]">
-            Aucun module actif. Rendez-vous dans le catalogue pour souscrire à votre premier outil.
+            Aucun module actif. Rendez-vous dans le catalogue pour souscrire Ã  votre premier outil.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -642,7 +699,7 @@ export default function ConsolidatedDashboardPage() {
                       </div>
                       <div>
                         <span className="text-[10px] text-[#6B7280] font-bold block uppercase">
-                          Dépenses
+                          DÃ©penses
                         </span>
                         <span className="text-xs font-black text-rose-600">
                           {modExp.toLocaleString()}
@@ -679,7 +736,7 @@ export default function ConsolidatedDashboardPage() {
                   {/* Footer Action */}
                   <div className="pt-3 border-t border-[#F3F4F6] flex items-center justify-between">
                     <span className="text-[11px] text-[#9CA3AF]">
-                      {sumData?.activityCount ? `${sumData.activityCount} opérations` : 'Synchronisé'}
+                      {sumData?.activityCount ? `${sumData.activityCount} opÃ©rations` : 'SynchronisÃ©'}
                     </span>
                     <Link href={openLink}>
                       <Button variant="outline" size="sm" className="text-xs font-bold">
@@ -700,7 +757,7 @@ export default function ConsolidatedDashboardPage() {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-lg font-black text-[#1F2937]">
-                {language === 'fr' ? 'Outils Métier Gratuits & Utilitaires' : 'Free Business Tools & Utilities'}
+                {language === 'fr' ? 'Outils MÃ©tier Gratuits & Utilitaires' : 'Free Business Tools & Utilities'}
               </h3>
               <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                 100% {language === 'fr' ? 'Gratuit' : 'Free'}
@@ -708,7 +765,7 @@ export default function ConsolidatedDashboardPage() {
             </div>
             <p className="text-xs text-[#6B7280]">
               {language === 'fr'
-                ? 'Utilitaires immédiatement opérationnels pour votre commerce sans abonnement requis'
+                ? 'Utilitaires immÃ©diatement opÃ©rationnels pour votre commerce sans abonnement requis'
                 : 'Instantly usable utilities for your daily business with no subscription required'}
             </p>
           </div>
@@ -718,9 +775,9 @@ export default function ConsolidatedDashboardPage() {
           {[
             {
               id: 'tool-qr-code',
-              title: { fr: 'Générateur QR Code', en: 'QR Code Generator' },
-              desc: { fr: 'Liens web, accès Wi-Fi, WhatsApp et cartes marchandes', en: 'Web links, Wi-Fi sharing, WhatsApp, contact cards' },
-              icon: '📱',
+              title: { fr: 'GÃ©nÃ©rateur QR Code', en: 'QR Code Generator' },
+              desc: { fr: 'Liens web, accÃ¨s Wi-Fi, WhatsApp et cartes marchandes', en: 'Web links, Wi-Fi sharing, WhatsApp, contact cards' },
+              icon: 'ðŸ“±',
               href: '/modules/tool-qr-code',
               color: '#10B981',
               badge: { fr: 'Scan Mobile', en: 'Mobile Scan' },
@@ -728,8 +785,8 @@ export default function ConsolidatedDashboardPage() {
             {
               id: 'tool-image-compressor',
               title: { fr: 'Compresseur Photo', en: 'Image Compressor' },
-              desc: { fr: 'Réduisez le poids de vos photos jusqu’à -85% sans perte', en: 'Compress photos up to 85% to save bandwidth' },
-              icon: '🖼️',
+              desc: { fr: 'RÃ©duisez le poids de vos photos jusquâ€™Ã  -85% sans perte', en: 'Compress photos up to 85% to save bandwidth' },
+              icon: 'ðŸ–¼ï¸',
               href: '/modules/tool-image-compressor',
               color: '#3B82F6',
               badge: { fr: 'JPG / WebP', en: 'JPG / WebP' },
@@ -738,7 +795,7 @@ export default function ConsolidatedDashboardPage() {
               id: 'tool-margin-calculator',
               title: { fr: 'Calculateur de Marge', en: 'Margin Calculator' },
               desc: { fr: 'Marge commerciale, taux de marque, TVA 18% et remises', en: 'Profit margins, markup, VAT 18%, and discount rates' },
-              icon: '🧮',
+              icon: 'ðŸ§®',
               href: '/modules/tool-margin-calculator',
               color: '#F59E0B',
               badge: { fr: 'TVA UEMOA', en: 'UEMOA VAT' },
@@ -746,8 +803,8 @@ export default function ConsolidatedDashboardPage() {
             {
               id: 'tool-img-to-pdf',
               title: { fr: 'Convertisseur PDF', en: 'JPG to PDF Converter' },
-              desc: { fr: 'Assemblez photos, reçus et factures en document PDF', en: 'Combine receipts and photos into a clean PDF' },
-              icon: '📄',
+              desc: { fr: 'Assemblez photos, reÃ§us et factures en document PDF', en: 'Combine receipts and photos into a clean PDF' },
+              icon: 'ðŸ“„',
               href: '/modules/tool-img-to-pdf',
               color: '#EC4899',
               badge: { fr: 'A4 / Lettre', en: 'A4 / Letter' },
@@ -780,7 +837,7 @@ export default function ConsolidatedDashboardPage() {
 
               <Link href={tool.href} className="w-full">
                 <Button variant="outline" size="sm" className="w-full text-xs font-bold justify-center hover:bg-zinc-50">
-                  {language === 'fr' ? 'Ouvrir l’outil' : 'Launch Tool'} &rarr;
+                  {language === 'fr' ? 'Ouvrir lâ€™outil' : 'Launch Tool'} &rarr;
                 </Button>
               </Link>
             </div>

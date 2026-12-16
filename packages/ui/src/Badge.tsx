@@ -1,7 +1,17 @@
 import React from 'react';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: 'yellow' | 'purple' | 'gray' | 'green' | 'red';
+  variant?:
+    | 'yellow'
+    | 'free'
+    | 'purple'
+    | 'gray'
+    | 'neutral'
+    | 'green'
+    | 'included'
+    | 'red'
+    | 'step-current'
+    | 'step-next';
   size?: 'sm' | 'md';
 }
 
@@ -12,23 +22,30 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '',
   ...props
 }) => {
+  const isStep = variant === 'step-current' || variant === 'step-next';
+
   const sizeMap = {
-    sm: 'text-xs px-2.5 py-0.5 rounded-md font-semibold',
-    md: 'text-sm px-3 py-1 rounded-lg font-bold',
+    sm: isStep ? 'w-8 h-8 text-[19px] leading-[24px] font-extrabold justify-center' : 'text-[13px] leading-[18px] px-2.5 py-[5px] font-bold',
+    md: isStep ? 'w-8 h-8 text-[19px] leading-[24px] font-extrabold justify-center' : 'text-[13px] leading-[18px] px-3 py-[5px] font-bold',
   };
 
-  // Rule: Yellow #FACC15 is paired strictly with dark text #1F2937, never light or white text!
-  const variantMap = {
-    yellow: 'bg-[#FACC15] text-[#1F2937] border border-[#EAB308]',
-    purple: 'bg-[var(--kazibox-primary-soft,#F3E8FF)] text-[var(--kazibox-primary,#6D28D9)] border border-[#DDD6FE]',
-    gray: 'bg-[#F3F4F6] text-[#4B5563] border border-[#E5E7EB]',
-    green: 'bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]',
-    red: 'bg-[#FEE2E2] text-[#991B1B] border border-[#FECACA]',
+  // Rule: Yellow #ffc600 and Lime #b7e94b pair strictly with dark teal #075065 or ink #262626
+  const variantMap: Record<NonNullable<BadgeProps['variant']>, string> = {
+    yellow: 'bg-[#ffc600] text-[#075065]',
+    free: 'bg-[#ffc600] text-[#075065]',
+    purple: 'bg-[#ede8fa] text-[#5a3eae]',
+    gray: 'bg-[#ededea] text-[#262626]',
+    neutral: 'bg-[#ededea] text-[#262626]',
+    green: 'bg-[#e8f5e6] text-[#075065]',
+    included: 'bg-[#e8f5e6] text-[#075065]',
+    red: 'bg-[#fbe6ee] text-[#b42318]',
+    'step-current': 'bg-[#b7e94b] text-[#075065]',
+    'step-next': 'bg-[#e8f5e6] text-[#075065]',
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 leading-none tracking-wide select-none ${sizeMap[size]} ${variantMap[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full leading-none select-none ${sizeMap[size]} ${variantMap[variant]} ${className}`}
       {...props}
     >
       {children}
