@@ -11,6 +11,7 @@ import {
   DIRECTORY_COUNTRIES,
   resolveLocalizedString,
 } from '@/lib/directory';
+import { getTradeAssetIcon } from '@/lib/assets';
 
 export default function DirectoryDetailPage({ params }: { params: { slug: string } }) {
   const { slug } = params;
@@ -114,16 +115,19 @@ export default function DirectoryDetailPage({ params }: { params: { slug: string
 
       {/* Cover Banner */}
       <div className="relative h-52 sm:h-64 rounded-[28px] bg-[#075065] overflow-hidden shadow-[0_8px_24px_0_rgba(8,46,38,0.16)] flex items-end p-6">
-        {entry.coverImageUrl && (
-          <img
-            src={entry.coverImageUrl}
-            alt={entry.name}
-            className="absolute inset-0 w-full h-full object-cover opacity-35"
-          />
-        )}
+        <img
+          src={entry.coverImageUrl || '/assets/05-illustrations/couverture-page-pro.svg'}
+          alt={entry.name}
+          className="absolute inset-0 w-full h-full object-cover opacity-35"
+        />
         <div className="relative z-10 flex items-center gap-4 text-white">
-          <div className="w-16 h-16 rounded-[18px] bg-white text-[#075065] flex items-center justify-center text-3xl shrink-0">
-            {catInfo?.icon || '🏢'}
+          <div className="w-16 h-16 rounded-[18px] bg-white text-[#075065] flex items-center justify-center shrink-0">
+            <img
+              src={getTradeAssetIcon(catInfo?.id || entry.category)}
+              alt=""
+              className="w-9 h-9 object-contain"
+              aria-hidden="true"
+            />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">

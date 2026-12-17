@@ -12,7 +12,7 @@ export interface PlatformConfig {
 export const platformConfig: PlatformConfig = {
   platformName: 'KaziBox',
   tagline: 'Plateforme de gestion d’entreprise unifiée et modulaire',
-  logo: '/logo.png',
+  logo: '/assets/01-logo/kazibox.svg',
   icon: '/icon.png',
   defaultLanguage: 'fr',
   defaultCurrency: 'XOF',

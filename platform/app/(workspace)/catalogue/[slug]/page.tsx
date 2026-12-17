@@ -16,6 +16,7 @@ import { useTranslation, localize, localizeArray } from '@/lib/i18n';
 import { useSession } from '@/lib/useSession';
 import { getModule, getModules, activateModule } from '@/lib/modules';
 import { getSubscription } from '@/lib/billing';
+import { getModuleAssetIcon } from '@/lib/assets';
 import { ModuleManifest, Subscription } from '@kazibox/sdk';
 
 export default function ModulePresentationPage() {
@@ -172,8 +173,13 @@ export default function ModulePresentationPage() {
       {/* Hero + Activation Card */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 rounded-[28px] bg-[#075065] text-white p-6 sm:p-8 shadow-[0_8px_24px_0_rgba(8,46,38,0.16)] space-y-4">
-          <div className="w-14 h-14 rounded-[18px] bg-white/15 flex items-center justify-center text-3xl">
-            {moduleData.logo || '📦'}
+          <div className="w-14 h-14 rounded-[18px] bg-white/15 flex items-center justify-center p-2">
+            <img
+              src={getModuleAssetIcon(moduleData.slug || moduleData.id, moduleData.category)}
+              alt=""
+              className="w-10 h-10 object-contain"
+              aria-hidden="true"
+            />
           </div>
           <h1 className="text-[28px] leading-[36px] font-extrabold text-white">{moduleName}</h1>
           <p className="text-[16px] leading-[24px] text-[#e6f4f5]">{moduleDescription}</p>

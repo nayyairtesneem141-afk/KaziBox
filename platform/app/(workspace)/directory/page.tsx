@@ -24,6 +24,7 @@ import {
   DIRECTORY_COUNTRIES,
   resolveLocalizedString,
 } from '@/lib/directory';
+import { getTradeAssetIcon } from '@/lib/assets';
 import { useAudioAndVoice } from '../../components/AudioAndVoiceProvider';
 
 export default function DirectoryCataloguePage() {
@@ -349,6 +350,14 @@ export default function DirectoryCataloguePage() {
         />
       ) : filteredEntries.length === 0 ? (
         <EmptyState
+          icon={
+            <img
+              src="/assets/05-illustrations/etat-vide-entreprises.svg"
+              alt=""
+              className="w-[72px] h-[72px] object-contain"
+              aria-hidden="true"
+            />
+          }
           title={language === 'fr' ? 'Aucune entreprise trouvée' : 'No business found'}
           description={
             language === 'fr'
@@ -360,7 +369,12 @@ export default function DirectoryCataloguePage() {
         />
       ) : viewMode === 'map' ? (
         <Card padding="lg" className="space-y-4">
-          <div className="rounded-[24px] bg-[#e8f5e6] border border-[rgba(38,38,38,0.08)] p-6 text-center space-y-2">
+          <div className="rounded-[24px] bg-[#e8f5e6] border border-[rgba(38,38,38,0.08)] p-4 sm:p-6 text-center space-y-3">
+            <img
+              src="/assets/05-illustrations/carte-de-kinshasa.svg"
+              alt={language === 'fr' ? 'Carte indicative de Kinshasa' : 'Indicative map'}
+              className="w-full max-h-[260px] object-contain mx-auto rounded-[18px]"
+            />
             <p className="text-[17px] font-extrabold text-[#075065]">
               {language === 'fr' ? 'Carte indicative des entreprises' : 'Indicative Business Map'}
             </p>
@@ -405,8 +419,13 @@ export default function DirectoryCataloguePage() {
             return (
               <Card key={entry.id} padding="md" className="flex flex-col justify-between gap-4">
                 <div className="flex items-start gap-3.5">
-                  <div className="w-12 h-12 rounded-[18px] bg-[#e8f5e6] text-[#075065] flex items-center justify-center text-xl shrink-0">
-                    {cat?.icon || '🏢'}
+                  <div className="w-12 h-12 rounded-[18px] bg-[#e8f5e6] text-[#075065] flex items-center justify-center shrink-0">
+                    <img
+                      src={getTradeAssetIcon(cat?.id || entry.category)}
+                      alt=""
+                      className="w-7 h-7 object-contain"
+                      aria-hidden="true"
+                    />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">

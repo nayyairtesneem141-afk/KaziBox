@@ -15,6 +15,7 @@ import { useTranslation, localize } from '@/lib/i18n';
 import { useSession } from '@/lib/useSession';
 import { getModules, deactivateModule } from '@/lib/modules';
 import { getSubscription } from '@/lib/billing';
+import { getModuleAssetIcon } from '@/lib/assets';
 import { ModuleManifest, Subscription } from '@kazibox/sdk';
 
 export default function MyModulesPage() {
@@ -156,6 +157,14 @@ export default function MyModulesPage() {
       {/* Apps List */}
       {visibleModules.length === 0 ? (
         <EmptyState
+          icon={
+            <img
+              src="/assets/05-illustrations/etat-vide-applications.svg"
+              alt=""
+              className="w-[72px] h-[72px] object-contain"
+              aria-hidden="true"
+            />
+          }
           title={language === 'fr' ? 'Aucune application ajoutée' : 'No application added'}
           description={
             language === 'fr'
@@ -175,7 +184,15 @@ export default function MyModulesPage() {
                 key={mod.id}
                 title={modName}
                 subtitle={localize(mod.tagline, language)}
-                icon={<span className="text-xl">{mod.logo || '📦'}</span>}
+                tileClassName="bg-transparent"
+                icon={
+                  <img
+                    src={getModuleAssetIcon(mod.slug || mod.id, mod.category)}
+                    alt=""
+                    className="w-12 h-12 rounded-[14px] object-contain"
+                    aria-hidden="true"
+                  />
+                }
                 badge={
                   isFree ? (
                     <Badge variant="free" size="sm">

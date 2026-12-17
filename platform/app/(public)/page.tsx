@@ -22,8 +22,14 @@ export default function LandingPage() {
   return (
     <div className="space-y-8 pb-8">
       {/* Dark Teal Typographic Hero */}
-      <section className="rounded-[28px] bg-[#075065] text-white p-6 sm:p-10 shadow-[0_8px_24px_0_rgba(8,46,38,0.16)]">
-        <div className="max-w-2xl space-y-5">
+      <section className="relative overflow-hidden rounded-[28px] bg-[#075065] text-white p-6 sm:p-10 shadow-[0_8px_24px_0_rgba(8,46,38,0.16)]">
+        <img
+          src="/assets/05-illustrations/motif-boites-hero.svg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute right-0 top-0 h-full w-auto opacity-15 object-cover"
+        />
+        <div className="relative z-10 max-w-2xl space-y-5">
           <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/15 text-[#b7e94b] text-xs font-extrabold tracking-wide">
             {language === 'fr'
               ? 'Des solutions pensées pour nos réalités africaines'
@@ -84,8 +90,8 @@ export default function LandingPage() {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card padding="md" className="flex flex-col justify-between gap-4">
           <div className="space-y-2.5">
-            <div className="w-12 h-12 rounded-[18px] bg-[#e8f5e6] text-[#075065] flex items-center justify-center text-xl">
-              💼
+            <div className="w-12 h-12 rounded-[18px] bg-[#e8f5e6] text-[#075065] flex items-center justify-center">
+              <img src="/assets/06-icones-interface/metier.svg" alt="" className="w-6 h-6" aria-hidden="true" />
             </div>
             <h3 className="text-[19px] font-extrabold text-[#262626]">
               {language === 'fr' ? 'Mon métier' : 'My trade'}
@@ -105,8 +111,8 @@ export default function LandingPage() {
 
         <Card padding="md" className="flex flex-col justify-between gap-4">
           <div className="space-y-2.5">
-            <div className="w-12 h-12 rounded-[18px] bg-[#e6f4f5] text-[#075065] flex items-center justify-center text-xl">
-              💡
+            <div className="w-12 h-12 rounded-[18px] bg-[#e6f4f5] text-[#075065] flex items-center justify-center">
+              <img src="/assets/06-icones-interface/besoin.svg" alt="" className="w-6 h-6" aria-hidden="true" />
             </div>
             <h3 className="text-[19px] font-extrabold text-[#262626]">
               {language === 'fr' ? 'Ce que je veux faire' : 'What I want to do'}
@@ -126,8 +132,8 @@ export default function LandingPage() {
 
         <Card padding="md" className="flex flex-col justify-between gap-4">
           <div className="space-y-2.5">
-            <div className="w-12 h-12 rounded-[18px] bg-[#ffebd6] text-[#9a4a00] flex items-center justify-center text-xl">
-              📍
+            <div className="w-12 h-12 rounded-[18px] bg-[#ffebd6] text-[#9a4a00] flex items-center justify-center">
+              <img src="/assets/06-icones-interface/lieu.svg" alt="" className="w-6 h-6" aria-hidden="true" />
             </div>
             <h3 className="text-[19px] font-extrabold text-[#262626]">
               {language === 'fr' ? 'Près de chez vous' : 'Near you'}
@@ -208,25 +214,25 @@ export default function LandingPage() {
           <ListRow
             title={language === 'fr' ? 'Calculateur de bénéfice' : 'Profit Calculator'}
             subtitle={language === 'fr' ? 'Ventes moins dépenses, en un clic' : 'Sales minus costs in one tap'}
-            icon={<span className="text-xl">🧮</span>}
+            icon={<img src="/assets/06-icones-interface/calculatrice.svg" alt="" className="w-6 h-6" aria-hidden="true" />}
             onClick={() => router.push('/modules/tool-margin-calculator')}
           />
           <ListRow
             title={language === 'fr' ? 'Créer une facture' : 'Create an invoice'}
             subtitle={language === 'fr' ? 'Une facture simple à partager sur WhatsApp' : 'Simple invoice to share on WhatsApp'}
-            icon={<span className="text-xl">📄</span>}
+            icon={<img src="/assets/06-icones-interface/facture.svg" alt="" className="w-6 h-6" aria-hidden="true" />}
             onClick={() => router.push('/tools/invoice')}
           />
           <ListRow
             title={language === 'fr' ? 'Devis rapide' : 'Quick quote'}
             subtitle={language === 'fr' ? 'Préparez un devis clair en 2 minutes' : 'Prepare a clear quote in 2 minutes'}
-            icon={<span className="text-xl">📋</span>}
+            icon={<img src="/assets/06-icones-interface/document-text.svg" alt="" className="w-6 h-6" aria-hidden="true" />}
             onClick={() => router.push('/tools/quote')}
           />
           <ListRow
             title={language === 'fr' ? 'Ma carte de visite' : 'My business card'}
             subtitle={language === 'fr' ? 'Partagez vos contacts facilement' : 'Share your contact details easily'}
-            icon={<span className="text-xl">🪪</span>}
+            icon={<img src="/assets/06-icones-interface/carnet.svg" alt="" className="w-6 h-6" aria-hidden="true" />}
             onClick={() => router.push('/tools/business-card')}
           />
         </div>

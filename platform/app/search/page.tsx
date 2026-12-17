@@ -7,6 +7,7 @@ import { useTranslation, localize } from '@/lib/i18n';
 import { getModules } from '@/lib/modules';
 import { BusinessDirectoryEntry, resolveLocalizedString } from '@/lib/directory';
 import { ModuleManifest } from '@kazibox/sdk';
+import { getModuleAssetIcon, getTradeAssetIcon } from '@/lib/assets';
 import { useAudioAndVoice } from '../components/AudioAndVoiceProvider';
 
 type SearchTab = 'all' | 'apps' | 'businesses' | 'tools';
@@ -151,6 +152,14 @@ function GlobalSearchContent() {
         </div>
       ) : totalCount === 0 ? (
         <EmptyState
+          icon={
+            <img
+              src="/assets/05-illustrations/etat-vide-applications.svg"
+              alt=""
+              className="w-[72px] h-[72px] object-contain"
+              aria-hidden="true"
+            />
+          }
           title={
             language === 'fr'
               ? 'Vous n’avez pas trouvé ce que vous cherchez ?'
@@ -177,7 +186,15 @@ function GlobalSearchContent() {
                     key={mod.id}
                     title={localize(mod.name, language)}
                     subtitle={localize(mod.tagline, language)}
-                    icon={<span className="text-xl">{mod.logo || '📦'}</span>}
+                    tileClassName="bg-transparent"
+                    icon={
+                      <img
+                        src={getModuleAssetIcon(mod.slug || mod.id, mod.category)}
+                        alt=""
+                        className="w-12 h-12 rounded-[14px] object-contain"
+                        aria-hidden="true"
+                      />
+                    }
                     badge={
                       mod.pricing_type === 'free' ? (
                         <Badge variant="free" size="sm">
@@ -207,7 +224,14 @@ function GlobalSearchContent() {
                     key={b.id}
                     title={b.name}
                     subtitle={`${b.city} • ${resolveLocalizedString(b.tagline, language)}`}
-                    icon={<span className="text-xl">🏪</span>}
+                    icon={
+                      <img
+                        src={getTradeAssetIcon(b.category)}
+                        alt=""
+                        className="w-7 h-7 object-contain"
+                        aria-hidden="true"
+                      />
+                    }
                     onClick={() => router.push(`/directory/${b.slug}`)}
                   />
                 ))}
@@ -226,7 +250,14 @@ function GlobalSearchContent() {
                     key={tool.id}
                     title={language === 'fr' ? tool.nameFr : tool.nameEn}
                     subtitle={language === 'fr' ? tool.categoryFr : tool.categoryEn}
-                    icon={<span className="text-xl">🧮</span>}
+                    icon={
+                      <img
+                        src="/assets/06-icones-interface/calculatrice.svg"
+                        alt=""
+                        className="w-6 h-6 object-contain"
+                        aria-hidden="true"
+                      />
+                    }
                     badge={
                       <Badge variant="free" size="sm">
                         {language === 'fr' ? 'Gratuit' : 'Free'}

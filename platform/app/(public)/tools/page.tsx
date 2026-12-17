@@ -25,7 +25,7 @@ const FREE_TOOLS: FreeToolDef[] = [
     descFr: 'Ventes moins dépenses, en un clic',
     descEn: 'Sales minus expenses in one tap',
     category: 'Argent',
-    icon: '🧮',
+    icon: '/assets/06-icones-interface/calculatrice.svg',
     href: '/modules/tool-margin-calculator',
   },
   {
@@ -35,7 +35,7 @@ const FREE_TOOLS: FreeToolDef[] = [
     descFr: 'Créer et partager une facture sur WhatsApp',
     descEn: 'Create and share an invoice on WhatsApp',
     category: 'Documents',
-    icon: '📄',
+    icon: '/assets/06-icones-interface/facture.svg',
     href: '/tools/invoice',
   },
   {
@@ -45,7 +45,7 @@ const FREE_TOOLS: FreeToolDef[] = [
     descFr: 'Un devis clair en 2 minutes',
     descEn: 'A clear quote in 2 minutes',
     category: 'Documents',
-    icon: '📋',
+    icon: '/assets/06-icones-interface/document-text.svg',
     href: '/tools/quote',
   },
   {
@@ -55,7 +55,7 @@ const FREE_TOOLS: FreeToolDef[] = [
     descFr: 'Confirmez un paiement reçu',
     descEn: 'Confirm a received payment',
     category: 'Argent',
-    icon: '🧾',
+    icon: '/assets/06-icones-interface/portefeuille-contour.svg',
     href: '/tools/receipt',
   },
   {
@@ -65,7 +65,7 @@ const FREE_TOOLS: FreeToolDef[] = [
     descFr: 'Partagez vos coordonnées facilement',
     descEn: 'Share your contact details easily',
     category: 'Communication',
-    icon: '🪪',
+    icon: '/assets/06-icones-interface/carnet.svg',
     href: '/tools/business-card',
   },
   {
@@ -75,7 +75,7 @@ const FREE_TOOLS: FreeToolDef[] = [
     descFr: 'Convertissez vos montants et publiez vos tarifs',
     descEn: 'Convert amounts and print your price list',
     category: 'Vente',
-    icon: '💱',
+    icon: '/assets/06-icones-interface/refresh-circle.svg',
     href: '/tools/converter',
   },
   {
@@ -85,7 +85,7 @@ const FREE_TOOLS: FreeToolDef[] = [
     descFr: 'Créez un QR code pour votre boutique',
     descEn: 'Create a QR code for your business',
     category: 'Communication',
-    icon: '📱',
+    icon: '/assets/02-icones-applications/pointageqr.svg',
     href: '/modules/tool-qr-code',
   },
   {
@@ -95,7 +95,7 @@ const FREE_TOOLS: FreeToolDef[] = [
     descFr: 'Allégez vos photos produits',
     descEn: 'Optimize product photos for mobile',
     category: 'Documents',
-    icon: '🖼️',
+    icon: '/assets/02-icones-applications/kazistock.svg',
     href: '/modules/tool-image-compressor',
   },
   {
@@ -105,7 +105,7 @@ const FREE_TOOLS: FreeToolDef[] = [
     descFr: 'Assemblez vos images en PDF',
     descEn: 'Combine images into a PDF',
     category: 'Documents',
-    icon: '📑',
+    icon: '/assets/06-icones-interface/document-contour.svg',
     href: '/modules/tool-img-to-pdf',
   },
 ];
@@ -162,7 +162,7 @@ export default function FreeToolsHubPage() {
             key={tool.id}
             title={language === 'fr' ? tool.nameFr : tool.nameEn}
             subtitle={language === 'fr' ? tool.descFr : tool.descEn}
-            icon={<span className="text-xl">{tool.icon}</span>}
+            icon={<img src={tool.icon} alt="" className="w-6 h-6 object-contain" aria-hidden="true" />}
             onClick={() => router.push(tool.href)}
           />
         ))}

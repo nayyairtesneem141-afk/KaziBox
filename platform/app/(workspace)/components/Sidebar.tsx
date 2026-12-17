@@ -8,6 +8,7 @@ import { useTranslation, localize } from '@/lib/i18n';
 import { platformConfig } from '@/config';
 import { getModules } from '@/lib/modules';
 import { getSubscription } from '@/lib/billing';
+import { getModuleAssetIcon } from '@/lib/assets';
 import { ModuleManifest } from '@kazibox/sdk';
 
 export const Sidebar: React.FC = () => {
@@ -61,9 +62,16 @@ export const Sidebar: React.FC = () => {
       href: '/',
       exact: true,
       icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-        </svg>
+        <img
+          src={
+            pathname === '/'
+              ? '/assets/06-icones-interface/accueil-actif.svg'
+              : '/assets/06-icones-interface/accueil.svg'
+          }
+          alt=""
+          className="w-5 h-5 shrink-0"
+          aria-hidden="true"
+        />
       ),
     },
     {
@@ -71,9 +79,7 @@ export const Sidebar: React.FC = () => {
       href: '/modules/catalogue?view=trade',
       matchPath: '/modules/catalogue',
       icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-        </svg>
+        <img src="/assets/06-icones-interface/metier.svg" alt="" className="w-5 h-5 shrink-0" aria-hidden="true" />
       ),
     },
     {
@@ -81,28 +87,39 @@ export const Sidebar: React.FC = () => {
       href: '/modules/catalogue?view=need',
       matchPath: '/modules/catalogue',
       icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-        </svg>
+        <img src="/assets/06-icones-interface/besoin.svg" alt="" className="w-5 h-5 shrink-0" aria-hidden="true" />
       ),
     },
     {
       label: language === 'fr' ? 'Près de moi' : 'Near me',
       href: '/directory',
       icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
+        <img
+          src={
+            pathname.startsWith('/directory')
+              ? '/assets/06-icones-interface/lieu.svg'
+              : '/assets/06-icones-interface/lieu-contour.svg'
+          }
+          alt=""
+          className="w-5 h-5 shrink-0"
+          aria-hidden="true"
+        />
       ),
     },
     {
       label: language === 'fr' ? 'Trouver une application' : 'Find an app',
       href: '/modules/catalogue',
       icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-        </svg>
+        <img
+          src={
+            pathname.startsWith('/modules/catalogue')
+              ? '/assets/06-icones-interface/applis.svg'
+              : '/assets/06-icones-interface/applis-contour.svg'
+          }
+          alt=""
+          className="w-5 h-5 shrink-0"
+          aria-hidden="true"
+        />
       ),
     },
     {
@@ -110,9 +127,7 @@ export const Sidebar: React.FC = () => {
       href: '/tools',
       matchPath: '/tools',
       icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-        </svg>
+        <img src="/assets/06-icones-interface/ajouter-contour.svg" alt="" className="w-5 h-5 shrink-0" aria-hidden="true" />
       ),
     },
   ];
@@ -284,7 +299,12 @@ export const Sidebar: React.FC = () => {
                     }`}
                   >
                     <div className="flex items-center gap-2.5 truncate">
-                      <span className="text-base shrink-0">{mod.logo}</span>
+                      <img
+                        src={getModuleAssetIcon(mod.slug || mod.id, mod.category)}
+                        alt=""
+                        className="w-5 h-5 rounded-md object-contain shrink-0"
+                        aria-hidden="true"
+                      />
                       <span className="truncate">{modName}</span>
                     </div>
 

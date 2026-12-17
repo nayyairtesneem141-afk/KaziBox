@@ -19,6 +19,7 @@ import { useSession } from '@/lib/useSession';
 import { getModules, activateModule } from '@/lib/modules';
 import { getSubscription } from '@/lib/billing';
 import { ModuleManifest, Subscription } from '@kazibox/sdk';
+import { getModuleAssetIcon, getNeedAssetIcon, getTradeAssetIcon } from '@/lib/assets';
 import { useAudioAndVoice } from '../../../components/AudioAndVoiceProvider';
 
 const NEED_CHIPS = [
@@ -268,7 +269,7 @@ function CatalogueContent() {
         <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
           <CategoryTile
             label={language === 'fr' ? 'Tous' : 'All'}
-            icon={<span className="text-base">⊞</span>}
+            icon={<img src={getTradeAssetIcon('all')} alt="" className="w-7 h-7 object-contain" aria-hidden="true" />}
             selected={selectedCategory === 'all'}
             onClick={() => setSelectedCategory('all')}
           />
@@ -276,7 +277,7 @@ function CatalogueContent() {
             <CategoryTile
               key={cat}
               label={getCategoryLabel(cat)}
-              icon={<span className="text-base">💼</span>}
+              icon={<img src={getTradeAssetIcon(cat)} alt="" className="w-7 h-7 object-contain" aria-hidden="true" />}
               selected={selectedCategory === cat}
               onClick={() => setSelectedCategory(cat)}
             />
@@ -288,7 +289,7 @@ function CatalogueContent() {
             <CategoryTile
               key={need.id}
               label={language === 'fr' ? need.fr : need.en}
-              icon={<span className="text-base">{need.icon}</span>}
+              icon={<img src={getNeedAssetIcon(need.id)} alt="" className="w-7 h-7 object-contain" aria-hidden="true" />}
               selected={selectedNeed === need.id}
               onClick={() => setSelectedNeed(need.id)}
             />
@@ -330,7 +331,12 @@ function CatalogueContent() {
                 >
                   <div className="space-y-3">
                     <div className="rounded-[18px] bg-[#075065] text-white p-4 flex items-center justify-between">
-                      <span className="text-2xl">{mod.logo || '📦'}</span>
+                      <img
+                        src={getModuleAssetIcon(mod.slug || mod.id, mod.category)}
+                        alt=""
+                        className="w-12 h-12 rounded-[14px] object-contain"
+                        aria-hidden="true"
+                      />
                       <Badge variant={isFree ? 'free' : 'included'} size="sm">
                         {isFree
                           ? language === 'fr'
@@ -383,6 +389,14 @@ function CatalogueContent() {
       {/* Results List */}
       {filteredModules.length === 0 ? (
         <EmptyState
+          icon={
+            <img
+              src="/assets/05-illustrations/etat-vide-applications.svg"
+              alt=""
+              className="w-[72px] h-[72px] object-contain"
+              aria-hidden="true"
+            />
+          }
           title={language === 'fr' ? 'Aucune application trouvée' : 'No applications found'}
           description={
             language === 'fr'
@@ -405,7 +419,15 @@ function CatalogueContent() {
                   key={mod.id}
                   title={localize(mod.name, language)}
                   subtitle={localize(mod.tagline, language)}
-                  icon={<span className="text-xl">{mod.logo || '📦'}</span>}
+                  tileClassName="bg-transparent"
+                  icon={
+                    <img
+                      src={getModuleAssetIcon(mod.slug || mod.id, mod.category)}
+                      alt=""
+                      className="w-12 h-12 rounded-[14px] object-contain"
+                      aria-hidden="true"
+                    />
+                  }
                   badge={
                     isFree ? (
                       <Badge variant="free" size="sm">
